@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b26">
+
+<title>สมุดสต็อก TWICIES</title>
+<link rel="icon" href="img/sauce.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a snack maker's daily ledger
+   IDEA the brand's navy-and-gold pouch; each flavour keeps its pouch colour and photo everywhere
+   PICTURE the three real pouches fanned in the header; per-flavour rows show where every sachet is
+   COLOUR white ground, TWICIES navy ink/band, gold accent, flavour orange/green/yellow
+   TYPE Kanit headings + Sarabun text
+   LAYOUT navy brand band with pouches right; sticky tabs; figures, sachet rows + quick actions; phone stacks */
+:root{color-scheme:dark;
+--bg:#070b26;--panel:#10173f;--panel2:#161f52;--line:#283273;
+--ink:#f4efe2;--muted:#a7aed6;
+--navy:#f2c35b;--band:#0a0f30;--band2:#050822;--gold:#f2c35b;--gold2:#ffd57a;
+--sauce:#f06a3a;--nori:#3aa98a;--egg:#c48f18;--warn:#f2a33a;
+--good:#4cc38a;--bad:#ff6b5b;--hand:#6f8cff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{background:radial-gradient(90% 60% at 50% 0%,#18236a 0%,#0b1036 45%,var(--bg) 100%) fixed var(--bg)}
+body{margin:0;font:16px/1.55 "Sarabun",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:"Kanit","Sarabun",sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--line);background:rgba(5,8,34,.6);backdrop-filter:blur(8px);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:grid;line-height:1}
+.brand b{font:700 22px "Kanit";color:var(--gold);letter-spacing:.02em}
+.brand small{font-size:11px;color:var(--muted)}
+.sync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--muted)}
+.sync button{font:500 13px "Kanit";background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:4px 12px;cursor:pointer}
+.title{text-align:center;padding-block:22px 0;display:grid;gap:6px}
+.title h1{font-size:clamp(30px,5.5vw,48px);font-weight:700;color:var(--gold);text-shadow:0 4px 24px rgba(242,195,91,.25)}
+.title p{margin:0;color:var(--muted);font-size:14px}
+.show{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,36px);align-items:end;position:relative}
+.show::before{content:"";position:absolute;inset:10% 10% 30%;background:radial-gradient(closest-side,rgba(242,195,91,.22),transparent);z-index:0}
+.pouch{position:relative;z-index:1;display:grid;justify-items:center;gap:6px;text-align:center;background:none;border:0;color:inherit;cursor:pointer;padding:0;font:inherit}
+.pouch img{width:min(100%,220px);aspect-ratio:4/5;object-fit:cover;border-radius:16px 16px 8px 8px;box-shadow:0 22px 40px rgba(0,0,0,.55);transition:transform .25s}
+.pouch:hover img{transform:translateY(-4px) rotate(-1deg)}
+.pouch .nm{font:600 16px "Kanit";display:flex;align-items:center;gap:6px}
+.pouch .nm::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pouch .cnt{font:700 clamp(26px,4.6vw,38px)/1 "Kanit";color:var(--gold);font-variant-numeric:tabular-nums}
+.pouch .cnt small{font:500 14px "Kanit";color:var(--muted)}
+.pouch .meta{font-size:13px;color:var(--muted)}
+.pouch .pill{border:1.5px solid var(--c);border-radius:99px;padding:3px 14px;font:500 13px "Kanit";color:var(--ink)}
+@media(max-width:520px){.pouch .meta{font-size:12px}.pouch .nm{font-size:14px}}
+.demo{background:linear-gradient(90deg,#e8452c,#f59a3a);color:#fff;font-size:14px;text-align:center;padding:6px 16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(7,11,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;font:500 15px "Kanit",sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:12px 12px 9px;white-space:nowrap;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding-block:22px 64px;display:grid;gap:28px}
+.banner{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;font-size:14px}
+.banner.warn{border-color:var(--bad);color:var(--bad)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.fig small{color:var(--muted);font-size:13px}
+.fig b{color:var(--ink);font:600 clamp(22px,3.4vw,30px)/1.1 "Kanit",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig span{font-size:13px;color:var(--muted)}
+.fig.owed b{color:var(--bad)}.fig.gain b{color:var(--good)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.sec{display:grid;gap:12px;align-content:start}
+.sec>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.sec h2{font-size:22px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.where{display:grid;gap:12px}
+.wrow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.wrow img{width:56px;height:70px;object-fit:cover;border-radius:8px 8px 4px 4px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.wrow .r{display:grid;gap:5px}
+.wrow .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:14px}
+.wrow .lab b{font:600 16px "Kanit"}
+.mrow{display:grid;gap:5px}
+.mrow .lab{display:flex;justify-content:space-between;gap:8px}
+.mrow .lab b{font:600 16px "Kanit"}
+.bar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.thumb{display:inline-block;width:18px;height:22px;object-fit:cover;border-radius:3px;vertical-align:-5px;margin-right:6px}
+.actions-q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn{font:500 15px "Kanit",sans-serif;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:linear-gradient(180deg,#ffd57a,#e9b142);border-color:#e9b142;color:#1a1405;box-shadow:0 6px 18px rgba(242,195,91,.25)}
+.btn.gold{background:linear-gradient(90deg,#e8452c,#f59a3a);border-color:#f0703a;color:#fff}
+.btn.small{min-height:34px;padding:4px 10px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.prods{grid-template-columns:1fr}}
+.prod{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c)}
+.prod img{width:96px;aspect-ratio:4/5;object-fit:cover;border-radius:10px 10px 5px 5px;box-shadow:0 8px 16px rgba(0,0,0,.18)}
+.prod h3{font-size:18px}
+.prod .big{font:700 32px/1 "Kanit";font-variant-numeric:tabular-nums}
+.prod .big small{font:500 15px "Kanit";color:var(--muted)}
+.prod ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;color:var(--muted);display:grid;gap:1px}
+.prod ul b{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 13px "Kanit",sans-serif;color:var(--muted);background:var(--panel)}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td.num{font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;background:var(--panel);border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
+.owe{color:var(--bad);font-weight:700}.ok{color:var(--good)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px;white-space:nowrap;font-family:"Sarabun"}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:20px;display:grid;gap:10px;color:var(--muted)}
+.empty ol{margin:0;padding-left:1.3em;color:var(--ink)}
+.hist{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:start}
+.hrow:last-child{border-bottom:0}
+.hrow time{font-size:13px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.hrow .t b{font-family:"Kanit";font-weight:500}
+.hrow .t div{font-size:14px;color:var(--muted)}
+.hrow img{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.shopcard{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.back{background:none;border:0;color:var(--navy);font:500 15px "Kanit";cursor:pointer;padding:0;justify-self:start}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(2,4,20,.7)}
+#frm,#pinform{padding:20px;display:grid;gap:14px}
+#frm h2,#pinform h2{font-size:22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:460px){.grid2{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+input,select,textarea{font:16px "Sarabun",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:60px;resize:vertical}
+.qrows{display:grid;gap:8px}
+.q{display:grid;grid-template-columns:minmax(96px,1fr) repeat(var(--n,1),minmax(0,92px));gap:8px;align-items:center;font-size:15px}
+.q.head{font-size:12px;color:var(--muted);text-align:center}
+.q.head span:first-child{text-align:left}
+.q small{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:-4px}
+.q input{text-align:center;padding-inline:4px}
+.q>span{white-space:nowrap;font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;display:grid;gap:10px;margin:0}
+legend{font:500 14px "Kanit";padding:0 6px;color:var(--navy)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px}
+.seg input{width:auto}
+.seg label:has(input:checked){border-color:var(--navy);background:var(--panel);color:var(--navy);font-weight:700}
+.err{color:var(--bad);margin:0;font-size:14px;min-height:1em}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.calc{font-size:14px;color:var(--muted);margin:0}
+.calc b{color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#1a1405;padding:10px 18px;border-radius:99px;font:500 15px "Kanit";z-index:20}
+.prodgrid{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(3,minmax(0,1fr));gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:10px}
+.prow .nm{display:flex;align-items:center;gap:10px}
+.prow .nm img{width:40px;height:50px;object-fit:cover;border-radius:5px}
+@media(max-width:600px){.prow{grid-template-columns:repeat(3,minmax(0,1fr))}.prow .nm{grid-column:1/-1}table{font-size:13px}th,td{padding:7px 6px}}
+
+/* ---- v2: analysis, travel, feedback ---- */
+.period{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.period button{font:500 14px "Kanit";border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:5px 14px;cursor:pointer;flex:none}
+.period button[aria-pressed=true]{border-color:var(--gold);color:#1a1405;background:var(--gold)}
+.period small{color:var(--muted);font-size:13px;margin-left:4px}
+.delta{font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;align-content:start}
+.panel h3{font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+@media(max-width:720px){.grid2b{grid-template-columns:1fr}}
+.vchart{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;align-items:end;height:220px;padding-top:22px;border-bottom:1px solid var(--line);position:relative}
+.vcol{display:flex;flex-direction:column-reverse;gap:2px;height:100%;justify-content:flex-start;position:relative}
+.vcol i{display:block;width:100%;min-height:0;border-radius:2px}
+.vcol i:last-child{border-radius:4px 4px 2px 2px}
+.vcol .tot{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vlabels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;font-size:12px;color:var(--muted);text-align:center}
+.hb{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.hb .tr{height:16px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;display:flex}
+.hb .tr i{display:block;height:100%;border-radius:0 4px 4px 0}
+.hb b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.hbs{display:grid;gap:8px}
+.ins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ins li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px;align-items:start;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.ins li::before{content:attr(data-i);font:700 13px "Kanit";width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c,var(--hand));color:#0b0f2c}
+.grade{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 14px "Kanit";color:#0b0f2c}
+.grade.A{background:var(--good)}.grade.B{background:var(--gold)}.grade.C{background:#8a90b8}
+.act{display:flex;flex-wrap:wrap;gap:4px}
+.act span{font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.act .bad{border-color:var(--bad);color:var(--bad)}.act .good{border-color:var(--good);color:var(--good)}.act .warn{border-color:var(--warn);color:var(--warn)}
+.prog{height:14px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#e9b142,#ffd57a)}
+.prog em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.7}
+.st{font:500 12px "Kanit";border-radius:99px;padding:2px 10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.st.new{border-color:var(--bad);color:var(--bad)}.st.doing{border-color:var(--warn);color:var(--warn)}.st.done{border-color:var(--good);color:var(--good)}
+.stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chips input{width:auto}
+.chips label:has(input:checked){border-color:var(--gold);color:var(--gold)}
+.fbcard{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.fbcard header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}
+.fbcard p{margin:0}
+.fbcard .tags{display:flex;flex-wrap:wrap;gap:4px}
+.fbcard .tags span{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 8px}
+.note{font-size:13px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><b>TWICIES</b><small>ปลาซิวแก้ว...กรอบ · ระบบหลังร้าน</small></div>
+  <div class="sync"><span id="syncinfo">กำลังโหลด…</span><button type="button" id="refresh">รีเฟรช</button></div>
+</div></header>
+<div class="demo" id="demobar" hidden>โหมดตัวอย่าง · ข้อมูลในหน้านี้เป็นข้อมูลสมมติ และจะหายเมื่อรีเฟรช</div>
+<nav class="tabs" aria-label="เมนู"><div class="wrap" role="tablist" id="tabs">
+  <button role="tab" data-t="home">ภาพรวม</button>
+  <button role="tab" data-t="ana">วิเคราะห์</button>
+  <button role="tab" data-t="shops">ร้านค้า</button>
+  <button role="tab" data-t="stock">สต็อก</button>
+  <button role="tab" data-t="trip">เดินทาง</button>
+  <button role="tab" data-t="fb">ฟีดแบ็ก</button>
+  <button role="tab" data-t="acc">บัญชี</button>
+  <button role="tab" data-t="set">ตั้งค่า</button>
+</div></nav>
+<main class="wrap" id="main"><p class="sub">กำลังโหลดข้อมูล…</p></main>
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<dialog id="pindlg"><form id="pinform" novalidate>
+  <h2>ใส่รหัส PIN</h2><p class="calc">รหัสเดียวกับที่ตั้งไว้ใน Google Apps Script เครื่องนี้จะจำไว้ให้</p>
+  <label class="f">PIN<input id="pin-in" type="password" autocomplete="current-password" required></label>
+  <p class="err" id="pin-err" role="alert"></p>
+  <div class="dlg-act"><button class="btn primary">เข้าใช้งาน</button></div>
+</form></dialog>
+<div id="toast" hidden></div>
+<script src="config.js"></script>
+<script>
+{
+/* ================= constants ================= */
+const FL=[{k:'sauce',th:'ซอสสามรส',c:'var(--sauce)'},{k:'nori',th:'โนริวาซาบิ',c:'var(--nori)'},{k:'egg',th:'มันไข่เค็ม',c:'var(--egg)'}];
+const IMG=k=>`img/${k}.jpg`;
+const DIRECT={id:'direct',name:'ขายตรง / ลูกค้าออนไลน์',type:'sale',channel:'ขายตรง/ออนไลน์'};
+const CHANNELS=['ร้านของฝาก','ร้านกาแฟ/คาเฟ่','บาร์/ร้านอาหาร','มินิมาร์ท/ร้านโชห่วย','ตลาด/บูธ/อีเวนต์','ตัวแทน/ขายส่ง','อื่นๆ'];
+const PROD_EXP=['วัตถุดิบ (ปลา/ผงปรุง/น้ำมัน)','ซอง/บรรจุภัณฑ์/สติกเกอร์','ค่าผลิต/ค่าแรงผลิต'];
+const OPEX=['ค่าส่งพัสดุ','การตลาด/โฆษณา','ค่าบูธ/ค่าวางสินค้า','ค่าธรรมเนียม/แพลตฟอร์ม','อุปกรณ์/อื่นๆ'];
+const PURPOSES=['ส่งของ/ลงสินค้า','เก็บยอด/เก็บเงิน','หาร้านใหม่/เสนอขาย','ซื้อวัตถุดิบ','ส่งพัสดุ','ออกบูธ/อีเวนต์','อื่นๆ'];
+const VEH={car:'รถยนต์',moto:'มอเตอร์ไซค์',other:'อื่นๆ'};
+const TAGS=['อร่อย/ชอบรสชาติ','กรอบดี','เค็มไป','จืดไป','เผ็ดไป','มัน/อมน้ำมัน','ราคาแพง','ราคาคุ้ม','ซองสวย/เหมาะเป็นของฝาก','ปริมาณน้อย','อยากได้รสใหม่','ขายดี','ขายช้า','ใกล้หมดอายุ','ของไม่พอ/ส่งช้า'];
+const STATUS={new:'ใหม่',doing:'กำลังแก้',done:'เสร็จแล้ว'};
+const CFG_DEF={rate_car:3,rate_moto:1.2,rate_other:2,cycle_days:14,target_units:'',target_sales:'',travel_warn:8,base_name:'เชียงใหม่'};
+const KEY={shops:'shops',moves:'moves',payments:'pays',expenses:'exps',trips:'trips',feedback:'fbs'};
+const API=String(window.TWICIES_API_URL||'').trim();
+const DEMO=!API;
+const S={prod:{},cfg:{...CFG_DEF},shops:[],moves:[],pays:[],exps:[],trips:[],fbs:[],tab:'home',shop:null,form:null,loaded:false,error:'',syncedAt:null,period:'month',fbFilter:'open'};
+const ls={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let PIN=ls.get('twicies_pin');
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=Number(v);return isFinite(x)?x:0};
+const B=v=>(n(v)<0?'-':'')+'฿'+Math.abs(n(v)).toLocaleString('th-TH',{maximumFractionDigits:0});
+const B2=v=>(n(v)<0?'-':'')+'฿'+Math.abs(n(v)).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const Q=v=>n(v).toLocaleString('th-TH',{maximumFractionDigits:1});
+const P=v=>v==null||!isFinite(v)?'–':Math.round(v*100)+'%';
+const iso=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const thDate=s=>{if(!s)return'';const[y,m,d]=String(s).split('-');return `${+d}/${+m}/${(+y+543)%100}`};
+const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thMonth=ym=>{const[y,m]=ym.split('-');return MONTHS[+m-1]+' '+String(+y+543).slice(2)};
+const prod=k=>S.prod[k]||{};
+const cost=k=>n(prod(k).cost);
+const cfg=k=>S.cfg[k]===''||S.cfg[k]==null?CFG_DEF[k]:S.cfg[k];
+const allShops=()=>[...S.shops,DIRECT];
+const shopOf=id=>id==='direct'?DIRECT:S.shops.find(s=>s.id===id);
+const shopName=id=>shopOf(id)?.name||'ร้านที่ลบแล้ว';
+const channelOf=id=>id==='direct'?DIRECT.channel:(shopOf(id)?.channel||'ไม่ระบุช่องทาง');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fail=m=>{const e=new Error(m);e.userMsg=m;throw e};
+const sumQ=q=>FL.reduce((a,f)=>a+n(q?.[f.k]),0);
+const isSale=m=>m.kind==='settle'||(m.kind==='deliver'&&m.mode!=='consign');
+const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+const tripCost=t=>(n(t.fuel)>0?n(t.fuel):n(t.km)*n(cfg('rate_'+(t.vehicle||'car'))))+n(t.toll)+n(t.other);
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+const slipSrc=s=>!s?'':String(s).startsWith('blob:')?s:/^[\w-]{20,}$/.test(s)?`https://drive.google.com/thumbnail?id=${s}&sz=w600`:'';
+const slipLink=s=>!s?'':String(s).startsWith('blob:')?s:/^[\w-]{20,}$/.test(s)?`https://drive.google.com/file/d/${s}/view`:'';
+
+/* ================= periods ================= */
+function mStart(off){const t=new Date();return iso(new Date(t.getFullYear(),t.getMonth()+off,1))}
+function mEnd(off){const t=new Date();return iso(new Date(t.getFullYear(),t.getMonth()+off+1,0))}
+function sameDay(off){const t=new Date();const last=new Date(t.getFullYear(),t.getMonth()+off+1,0).getDate();return iso(new Date(t.getFullYear(),t.getMonth()+off,Math.min(t.getDate(),last)))}
+function range(p){
+  const t=today(),y=+t.slice(0,4);
+  if(p==='month')return{a:mStart(0),b:t,label:'เดือนนี้',prev:{a:mStart(-1),b:sameDay(-1),label:'ช่วงเดียวกันเดือนก่อน'}};
+  if(p==='prev')return{a:mStart(-1),b:mEnd(-1),label:'เดือนที่แล้ว',prev:{a:mStart(-2),b:mEnd(-2),label:'เดือนก่อนหน้า'}};
+  if(p==='3m')return{a:mStart(-2),b:t,label:'3 เดือนล่าสุด',prev:{a:mStart(-5),b:mEnd(-3),label:'3 เดือนก่อนหน้า'}};
+  if(p==='year')return{a:`${y}-01-01`,b:t,label:'ปีนี้',prev:{a:`${y-1}-01-01`,b:`${y-1}${t.slice(4)}`,label:'ช่วงเดียวกันปีก่อน'}};
+  return{a:'0000-00-00',b:'9999-99-99',label:'ทั้งหมด',prev:null};
+}
+const inR=(d,r)=>!!d&&String(d)>=r.a&&String(d)<=r.b;
+function periodBar(){
+  const opts=[['month','เดือนนี้'],['prev','เดือนที่แล้ว'],['3m','3 เดือน'],['year','ปีนี้'],['all','ทั้งหมด']];
+  const r=range(S.period);
+  return`<div class="period" role="group" aria-label="ช่วงเวลา">${opts.map(([k,l])=>`<button type="button" data-period="${k}" aria-pressed="${S.period===k}">${l}</button>`).join('')}<small>${S.period==='all'?'ทุกข้อมูล':thDate(r.a)+' – '+thDate(r.b)}</small></div>`;
+}
+
+/* ================= data layer ================= */
+function unflat(m){const o={...m,qty:{},ret:{},dmg:{}};FL.forEach(f=>{o.qty[f.k]=n(m[f.k]);o.ret[f.k]=n(m['ret_'+f.k]);o.dmg[f.k]=n(m['dmg_'+f.k])});return o}
+function flat(m){const o={...m};FL.forEach(f=>{o[f.k]=n(m.qty?.[f.k]);o['ret_'+f.k]=n(m.ret?.[f.k]);o['dmg_'+f.k]=n(m.dmg?.[f.k])});delete o.qty;delete o.ret;delete o.dmg;return o}
+function ingest(d){
+  S.shops=(d.shops||[]).map(s=>({...s,price:n(s.price)||null,km:n(s.km)||null}));
+  S.moves=(d.moves||[]).map(unflat);
+  S.pays=d.payments||[];S.exps=d.expenses||[];S.trips=d.trips||[];S.fbs=d.feedback||[];
+  S.prod={};(d.settings||[]).forEach(r=>{S.prod[r.flavor]={cost:r.cost===''?null:n(r.cost),whole:r.whole===''?null:n(r.whole),retail:r.retail===''?null:n(r.retail)}});
+  S.cfg={...CFG_DEF};(d.config||[]).forEach(r=>{if(r.key in CFG_DEF)S.cfg[r.key]=r.key==='base_name'?String(r.value):(r.value===''?'':n(r.value))});
+}
+async function call(body){
+  let r;
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin:PIN}),redirect:'follow'})}
+  catch(e){fail('เชื่อมต่อ Google Sheets ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง')}
+  let j;try{j=await r.json()}catch(e){fail('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ Deploy เป็น Web app')}
+  if(!j.ok){if(j.error==='pin'){askPin('PIN ไม่ถูกต้อง');fail('PIN ไม่ถูกต้อง')}fail('ทำรายการไม่สำเร็จ: '+j.error)}
+  return j;
+}
+async function load(){
+  if(DEMO){S.loaded=true;S.syncedAt=new Date();render();return}
+  if(!PIN){askPin();return}
+  $('#syncinfo').textContent='กำลังโหลด…';
+  try{const j=await call({action:'all'});ingest(j.data);S.error='';S.loaded=true;S.syncedAt=new Date()}
+  catch(e){S.error=e.userMsg||'โหลดข้อมูลไม่สำเร็จ'}
+  render();
+}
+function applyLocal(ops){
+  for(const o of ops){
+    if(o.table==='settings'){S.prod=JSON.parse(JSON.stringify(o.data));continue}
+    if(o.table==='config'){S.cfg={...S.cfg,...o.data};continue}
+    const k=KEY[o.table],row=o.table==='moves'?unflat(o.data||{}):o.data;
+    if(o.op==='add')S[k]=[...S[k],row];
+    else if(o.op==='update')S[k]=S[k].map(x=>x.id===o.id?(o.table==='moves'?unflat({...flat(x),...o.data}):{...x,...o.data}):x);
+    else if(o.op==='delete')S[k]=S[k].filter(x=>x.id!==o.id);
+  }
+}
+async function commit(ops){
+  ops=ops.map(o=>o.op==='add'?{...o,data:{createdAt:Date.now(),...o.data}}:o);
+  if(DEMO){applyLocal(ops);render();return}
+  await call({action:'batch',ops});applyLocal(ops);render();load();
+}
+async function uploadSlip(file){
+  if(DEMO)return URL.createObjectURL(file);
+  const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)fail('อ่านรูปสลิปไม่ได้');
+  const sc=Math.min(1,1400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const j=await call({action:'upload',data:{b64:c.toDataURL('image/jpeg',.82).split(',')[1],mime:'image/jpeg',name:`slip-${today()}-${uid()}.jpg`}});
+  return j.id;
+}
+function askPin(msg){$('#pin-err').textContent=msg||'';$('#pin-in').value='';if(!$('#pindlg').open)$('#pindlg').showModal()}
+$('#pinform').addEventListener('submit',e=>{e.preventDefault();const v=$('#pin-in').value.trim();if(!v){$('#pin-err').textContent='ใส่ PIN';return}PIN=v;ls.set('twicies_pin',v);$('#pindlg').close();load()});
+
+/* ================= calculations ================= */
+function stock(){
+  const st={};FL.forEach(f=>st[f.k]={in:0,out:0,ret:0,sold:0,dmg:0,sample:0,hand:0,at:0});
+  for(const m of S.moves){const q=m.qty||{};
+    for(const f of FL){const k=f.k,v=n(q[k]);
+      if(m.kind==='in')st[k].in+=v;
+      else if(m.kind==='sample'){st[k].sample+=v;st[k].out+=v}
+      else if(m.kind==='deliver'){st[k].out+=v;if(m.mode!=='consign')st[k].sold+=v;else st[k].at+=v}
+      else if(m.kind==='settle'){const r=n(m.ret?.[k]),d=n(m.dmg?.[k]);st[k].sold+=v;st[k].ret+=r;st[k].dmg+=d;st[k].at-=v+r+d}
+    }}
+  let tot={hand:0,at:0,sold:0};
+  for(const f of FL){const x=st[f.k];x.hand=x.in-x.out+x.ret;tot.hand+=x.hand;tot.at+=x.at;tot.sold+=x.sold}
+  return{st,tot};
+}
+function metrics(r){
+  const M={rev:0,units:0,cogs:0,cash:0,tr:0,opex:0,prodExp:0,travel:0,km:0,trips:0,sample:0,sampleUnits:0,fbN:0,fbSum:0,fl:{},ch:{},purpose:{},expCat:{}};
+  FL.forEach(f=>M.fl[f.k]={units:0,rev:0,cogs:0,fbN:0,fbSum:0});
+  for(const m of S.moves){if(!inR(m.date,r))continue;const q=m.qty||{};
+    if(isSale(m)){const ch=channelOf(m.shopId);M.ch[ch]=M.ch[ch]||{units:0,rev:0,cogs:0};
+      for(const f of FL){const v=n(q[f.k]),rv=v*n(m.price),cg=v*cost(f.k);M.units+=v;M.rev+=rv;M.cogs+=cg;M.fl[f.k].units+=v;M.fl[f.k].rev+=rv;M.fl[f.k].cogs+=cg;M.ch[ch].units+=v;M.ch[ch].rev+=rv;M.ch[ch].cogs+=cg}}
+    else if(m.kind==='sample')for(const f of FL){const v=n(q[f.k]);M.sampleUnits+=v;M.sample+=v*cost(f.k)}
+  }
+  for(const p of S.pays)if(inR(p.date,r)){M.cash+=n(p.cash);M.tr+=n(p.transfer)}
+  for(const e of S.exps)if(inR(e.date,r)){const a=n(e.amount);if(PROD_EXP.includes(e.cat))M.prodExp+=a;else M.opex+=a;M.expCat[e.cat]=(M.expCat[e.cat]||0)+a}
+  for(const t of S.trips)if(inR(t.date,r)){const c=tripCost(t);M.travel+=c;M.km+=n(t.km);M.trips++;const pp=t.purpose||'อื่นๆ';M.purpose[pp]=M.purpose[pp]||{n:0,km:0,cost:0};M.purpose[pp].n++;M.purpose[pp].km+=n(t.km);M.purpose[pp].cost+=c}
+  for(const fb of S.fbs)if(inR(fb.date,r)&&n(fb.rating)){M.fbN++;M.fbSum+=n(fb.rating);if(M.fl[fb.flavor]){M.fl[fb.flavor].fbN++;M.fl[fb.flavor].fbSum+=n(fb.rating)}}
+  M.gross=M.rev-M.cogs;M.mkt=M.sample;M.net=M.gross-M.opex-M.travel-M.sample;
+  M.cashIn=M.cash+M.tr;M.cashOut=M.prodExp+M.opex+M.travel;M.cashNet=M.cashIn-M.cashOut;
+  M.margin=M.rev?M.net/M.rev:null;M.gm=M.rev?M.gross/M.rev:null;
+  M.travelPerUnit=M.units?M.travel/M.units:null;M.avgPrice=M.units?M.rev/M.units:null;M.rating=M.fbN?M.fbSum/M.fbN:null;
+  return M;
+}
+function scorecard(){
+  const T=today(),cyc=n(cfg('cycle_days'))||14,warn=n(cfg('travel_warn'))||8;
+  const C={};
+  const get=id=>{if(!C[id]){C[id]={id,shop:shopOf(id),cdel:0,bought:0,sold:0,ret:0,dmg:0,rev:0,cogs:0,travel:0,visits:0,first:null,last:null,sales:[],paid:0,cash:0,tr:0,fbN:0,fbSum:0,fl:{}};FL.forEach(f=>C[id].fl[f.k]={cdel:0,bought:0,sold:0,ret:0,dmg:0,at:0})}return C[id]};
+  const touch=(s,d)=>{if(!d)return;if(!s.last||d>s.last)s.last=d};
+  for(const m of S.moves){if(!m.shopId||m.kind==='in')continue;const s=get(m.shopId),q=m.qty||{};touch(s,m.date);
+    if(m.kind==='deliver'){if(!s.first||m.date<s.first)s.first=m.date}
+    let val=0;
+    for(const f of FL){const k=f.k,v=n(q[k]),x=s.fl[k];
+      if(m.kind==='deliver'){if(m.mode==='consign')x.cdel+=v;else{x.bought+=v;val+=v*n(m.price);s.cogs+=v*cost(k)}}
+      else if(m.kind==='settle'){x.sold+=v;x.ret+=n(m.ret?.[k]);x.dmg+=n(m.dmg?.[k]);val+=v*n(m.price);s.cogs+=v*cost(k)}}
+    if(val){s.rev+=val;s.sales.push({d:m.date,v:val})}
+  }
+  for(const p of S.pays){const s=get(p.shopId||'direct');s.paid+=n(p.cash)+n(p.transfer);s.cash+=n(p.cash);s.tr+=n(p.transfer)}
+  for(const t of S.trips){const ids=split(t.shopIds);if(!ids.length)continue;const c=tripCost(t)/ids.length;ids.forEach(id=>{const s=get(id);s.travel+=c;s.visits++;touch(s,t.date)})}
+  for(const fb of S.fbs){if(fb.source!=='shop'||!fb.shopId||!n(fb.rating))continue;const s=get(fb.shopId);s.fbN++;s.fbSum+=n(fb.rating)}
+  const list=Object.values(C).filter(s=>s.shop);
+  for(const s of list){
+    let at=0;FL.forEach(f=>{const x=s.fl[f.k];x.at=x.cdel-x.sold-x.ret-x.dmg;at+=x.at;s.cdel+=x.cdel;s.bought+=x.bought;s.sold+=x.sold;s.ret+=x.ret;s.dmg+=x.dmg});
+    s.at=at;s.units=s.sold+s.bought;s.gross=s.rev-s.cogs;s.contrib=s.gross-s.travel;s.owed=s.rev-s.paid;
+    s.st=s.cdel?s.sold/s.cdel:null;s.rr=s.cdel?s.ret/s.cdel:null;
+    s.age0=s.first?days(s.first,T):0;s.weeks=Math.max(1,s.age0/7);s.vel=s.units/s.weeks;
+    s.since=s.last?days(s.last,T):null;s.rating=s.fbN?s.fbSum/s.fbN:null;
+    s.tpu=s.units?s.travel/s.units:null;
+    let rem=s.paid,oldest=null;for(const x of s.sales.sort((a,b)=>String(a.d).localeCompare(String(b.d)))){if(rem>=x.v-0.01)rem-=x.v;else{oldest=x.d;break}}
+    s.ageDays=s.owed>0.5&&oldest?days(oldest,T):0;
+    s.restock={};let need=0;
+    if(s.shop.type!=='sale'&&s.id!=='direct'&&s.sold>0){FL.forEach(f=>{const x=s.fl[f.k],v=x.sold/s.weeks;const q=Math.max(0,Math.ceil(v*cyc/7*1.2)-x.at);s.restock[f.k]=q;need+=q})}
+    s.need=need;
+    const a=[];
+    if(s.owed>0.5&&s.ageDays>30)a.push(['bad',`ตามเก็บเงิน ค้าง ${s.ageDays} วัน`]);
+    else if(s.owed>0.5)a.push(['warn',`ค้าง ${B(s.owed)}`]);
+    if(s.st!=null&&s.st>=.7&&s.at<=Math.max(3,s.cdel*.3))a.push(['good','ขายดี ควรเติมของ']);
+    if(s.st!=null&&s.age0>=30&&s.st<.3)a.push(['bad','ขายช้า ลองโปร/ย้ายจุดวาง/ลดจำนวน']);
+    if(s.rr!=null&&s.rr>.2)a.push(['warn','เก็บคืนเยอะ ลดจำนวนที่ลง']);
+    if(s.tpu!=null&&s.tpu>warn)a.push(['warn',`ค่าเดินทาง ${B2(s.tpu)}/ซอง สูงไป`]);
+    if(s.id!=='direct'&&s.since!=null&&s.since>cyc&&s.at>0)a.push(['warn',`ไม่ได้ไป ${s.since} วัน`]);
+    if(s.rating!=null&&s.fbN>=2&&s.rating<3.5)a.push(['bad','คะแนนฟีดแบ็กต่ำ']);
+    s.actions=a;
+  }
+  const pos=list.filter(s=>s.id!=='direct'&&s.contrib>0).sort((a,b)=>b.contrib-a.contrib),tot=pos.reduce((a,s)=>a+s.contrib,0);
+  let cum=0;pos.forEach((s,i)=>{const share=tot?cum/tot:0;s.grade=i===0||share<.7?'A':share<.9?'B':'C';cum+=s.contrib});
+  list.forEach(s=>{if(!s.grade)s.grade=s.id==='direct'?'':'C'});
+  return list;
+}
+function monthly(nm){
+  const out=[];for(let i=nm-1;i>=0;i--){const r={a:mStart(-i),b:mEnd(-i)};out.push({ym:r.a.slice(0,7),...metrics(r)})}return out;
+}
+
+/* ================= small chart builders ================= */
+function hbars(rows,fmt,color){
+  const max=Math.max(...rows.map(r=>r.v),0)||1;
+  return`<div class="hbs">${rows.map(r=>`<div class="hb" title="${esc(r.l)}: ${esc(fmt(r.v))}"><span>${r.img?`<img class="thumb" src="${r.img}" alt="">`:''}${esc(r.l)}</span><div class="tr"><i style="width:${Math.max(0,r.v)/max*100}%;background:${r.c||color||'var(--hand)'}"></i></div><b>${esc(fmt(r.v))}${r.sub?` <span class="note" style="display:inline">${esc(r.sub)}</span>`:''}</b></div>`).join('')}</div>`;
+}
+function vstack(months){
+  const max=Math.max(...months.map(m=>m.rev),0)||1;
+  return`<div class="vchart" style="--n:${months.length}">${months.map(m=>`<div class="vcol" title="${thMonth(m.ym)} · ${B(m.rev)}\n${FL.map(f=>f.th+' '+B(m.fl[f.k].rev)).join('\n')}">${FL.map(f=>m.fl[f.k].rev>0?`<i style="height:${m.fl[f.k].rev/max*100}%;background:${f.c}"></i>`:'').join('')}<span class="tot" style="bottom:calc(${m.rev/max*100}% + 4px)">${m.rev?B(m.rev):''}</span></div>`).join('')}</div>
+  <div class="vlabels" style="--n:${months.length}">${months.map(m=>`<span>${thMonth(m.ym)}</span>`).join('')}</div>
+  <div class="legend">${FL.map(f=>`<span style="--c:${f.c}">${f.th}</span>`).join('')}</div>`;
+}
+const delta=(cur,prev,inverse)=>{if(prev==null||!isFinite(prev)||prev===0)return'';const d=(cur-prev)/Math.abs(prev);const up=d>=0;return`<span class="delta ${(up!==!!inverse)?'up':'down'}">${up?'▲':'▼'} ${Math.abs(Math.round(d*100))}%</span>`};
+const stars=r=>r==null?'–':'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r));
+
+/* ================= insights (rule-based marketing notes) ================= */
+function insights(M,MP,SC){
+  const out=[];
+  const fl=FL.map(f=>({...f,...M.fl[f.k]})).sort((a,b)=>b.units-a.units);
+  if(M.units){const t=fl[0];out.push(['var(--good)',`รสขายดีที่สุดช่วงนี้คือ <b>${t.th}</b> ${Q(t.units)} ซอง (${P(t.units/M.units)} ของยอด) ${fl[2].units<M.units*.2?`· <b>${fl[2].th}</b> ขายน้อยสุด ลองจัดชุดคละรสหรือแจกชิม`:''}`])}
+  if(MP&&MP.rev){const d=(M.rev-MP.rev)/MP.rev;out.push([d>=0?'var(--good)':'var(--bad)',`ยอดขาย${d>=0?'เพิ่มขึ้น':'ลดลง'} <b>${Math.abs(Math.round(d*100))}%</b> เทียบกับ${range(S.period).prev.label}`])}
+  const good=SC.filter(s=>s.st!=null&&s.st>=.7&&s.cdel>=5).sort((a,b)=>b.st-a.st)[0];
+  if(good)out.push(['var(--good)',`<b>${esc(good.shop.name)}</b> ขายออก ${P(good.st)} ของที่ฝาก เป็นร้านที่ควรเติมของและลองเพิ่มจำนวน`]);
+  const slow=SC.filter(s=>s.st!=null&&s.age0>=30&&s.st<.3).sort((a,b)=>a.st-b.st)[0];
+  if(slow)out.push(['var(--bad)',`<b>${esc(slow.shop.name)}</b> ขายออกแค่ ${P(slow.st)} ใน ${slow.age0} วัน ลองย้ายจุดวาง ทำป้ายชิม หรือถอนไปร้านที่ขายดีกว่า`]);
+  if(M.rev&&M.travel){const sh=M.travel/M.rev;out.push([sh>.1?'var(--bad)':'var(--hand)',`ค่าเดินทาง ${B(M.travel)} = <b>${B2(M.travelPerUnit||0)}/ซอง</b> (${P(sh)} ของยอดขาย)${sh>.1?' สูงเกิน 10% ควรรวมรอบส่งร้านที่อยู่ใกล้กัน':''}`])}
+  const late=SC.filter(s=>s.ageDays>30);if(late.length)out.push(['var(--bad)',`มีเงินค้างเกิน 30 วัน <b>${B(late.reduce((a,s)=>a+s.owed,0))}</b> จาก ${late.length} ร้าน`]);
+  const tg=n(cfg('target_sales'));if(S.period==='month'&&tg){const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),proj=M.rev/d.getDate()*dim;out.push([proj>=tg?'var(--good)':'var(--warn)',`ถ้าขายแบบนี้ต่อ เดือนนี้จะปิดที่ประมาณ <b>${B(proj)}</b> (${P(proj/tg)} ของเป้า ${B(tg)})`])}
+  const tc={};S.fbs.filter(f=>inR(f.date,range(S.period))).forEach(f=>split(f.tags).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const topT=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];if(topT)out.push(['var(--gold)',`ฟีดแบ็กพูดถึง <b>“${esc(topT[0])}”</b> บ่อยที่สุด (${topT[1]} ครั้ง)`]);
+  const open=S.fbs.filter(f=>f.status!=='done').length;if(open)out.push(['var(--warn)',`มีฟีดแบ็กที่ยังไม่ได้จัดการ ${open} รายการ`]);
+  if(M.units&&M.gross>0){const fixed=M.opex+M.travel+M.sample,cpu=M.gross/M.units;if(fixed>0)out.push(['var(--hand)',`จุดคุ้มทุนช่วงนี้ ≈ <b>${Q(Math.ceil(fixed/cpu))} ซอง</b> (ค่าใช้จ่าย ${B(fixed)} ÷ กำไรขั้นต้น ${B2(cpu)}/ซอง) · ขายได้ ${Q(M.units)} ซอง`])}
+  if(!cost('sauce')&&!cost('nori')&&!cost('egg'))out.push(['var(--warn)','ยังไม่ได้ใส่ต้นทุน/ซอง กำไรที่เห็นจะสูงเกินจริง ไปที่แท็บ ตั้งค่า']);
+  return out;
+}
+
+/* ================= rendering ================= */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  $('#demobar').hidden=!DEMO;
+  $('#syncinfo').textContent=DEMO?'โหมดตัวอย่าง':S.syncedAt?`อัปเดต ${S.syncedAt.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`:'ยังไม่ได้โหลดข้อมูล';
+  let h=S.error?`<div class="banner warn">${esc(S.error)}</div>`:'';
+  if(!S.loaded&&!DEMO){$('#main').innerHTML=h||'<p class="sub">กำลังโหลดข้อมูล…</p>';return}
+  h+=({home:vHome,ana:vAna,shops:vShops,stock:vStock,trip:vTrip,fb:vFb,acc:vAcc,set:vSet}[S.tab])();
+  $('#main').innerHTML=h;
+}
+function kpi(label,val,sub,cls='',dl=''){return`<div class="fig ${cls}"><small>${label}</small><b>${val}${dl}</b>${sub?`<span>${sub}</span>`:''}</div>`}
+function vHome(){
+  const r=range(S.period),M=metrics(r),MP=r.prev?metrics(r.prev):null,{st,tot}=stock(),SC=scorecard();
+  const owed=SC.reduce((a,s)=>a+Math.max(0,s.owed),0);
+  const nothing=!S.moves.length&&!S.shops.length;
+  let h=`<section class="title"><h1>ภาพรวมธุรกิจ</h1><p>ปลาซิวแก้วทอดกรอบ 3 รส · แตะซองเพื่อดูสต็อก</p></section>
+  <section class="show">${FL.map(f=>{const x=st[f.k];return`<button class="pouch" style="--c:${f.c}" data-go="stock"><img src="${IMG(f.k)}" alt="${f.th}"><span class="nm">${f.th}</span><span class="cnt">${Q(x.hand)} <small>ซองในมือ</small></span><span class="meta">ที่ร้าน ${Q(x.at)} · ขาย ${Q(M.fl[f.k].units)} ใน${r.label}</span></button>`}).join('')}</section>
+  ${periodBar()}
+  <section class="figs">
+    ${kpi('ยอดขาย',B(M.rev),`${Q(M.units)} ซอง · เฉลี่ย ${M.avgPrice?B2(M.avgPrice):'–'}/ซอง`,'',delta(M.rev,MP?.rev))}
+    ${kpi('กำไรสุทธิ',B(M.net),`ขั้นต้น ${B(M.gross)} (${P(M.gm)}) − ค่าใช้จ่าย ${B(M.opex+M.travel+M.sample)}`,M.net<0?'owed':'gain',delta(M.net,MP?.net))}
+    ${kpi('รับเงินเข้า',B(M.cashIn),`สด ${B(M.cash)} · โอน ${B(M.tr)}`)}
+    ${kpi('ค้างรับทั้งหมด',B(owed),'ณ วันนี้ (ทุกช่วงเวลา)','owed')}
+    ${kpi('ค่าเดินทาง',B(M.travel),`${Q(M.km)} กม. · ${M.trips} เที่ยว · ${M.travelPerUnit!=null?B2(M.travelPerUnit)+'/ซอง':'–'}`,'',delta(M.travel,MP?.travel,true))}
+  </section>`;
+  h+=targetBlock(M);
+  if(nothing)h+=`<section class="empty"><h2 style="color:var(--ink)">เริ่มใช้งาน</h2><ol>
+    <li>ใส่ต้นทุน ราคา อัตราค่าเดินทาง และเป้ายอดขายที่แท็บ <b>ตั้งค่า</b></li>
+    <li>บันทึก <b>รับสินค้าเข้าสต็อก</b> เมื่อผลิตเสร็จ</li>
+    <li>เพิ่มร้านค้า แล้วกด <b>ลงสินค้า</b> ทุกครั้งที่ส่งของ, <b>เก็บยอด</b> ทุกครั้งที่ไปเก็บเงิน, <b>บันทึกเดินทาง</b> ทุกเที่ยว</li></ol>
+    <div class="actions-q"><button class="btn" data-go="set">ไปตั้งค่า</button><button class="btn primary" data-f="in">รับสินค้าเข้าสต็อก</button></div></section>`;
+  const ins=insights(M,MP,SC);
+  h+=`<div class="two"><section class="sec"><header><h2>ข้อสังเกต & สิ่งที่ควรทำ</h2><p class="sub">${r.label}</p></header>
+    ${ins.length?`<ul class="ins">${ins.map((x,i)=>`<li data-i="${i+1}" style="--c:${x[0]}"><span>${x[1]}</span></li>`).join('')}</ul>`:'<div class="empty">ยังไม่มีข้อมูลพอให้วิเคราะห์</div>'}</section>
+  <section class="sec"><header><h2>บันทึกด่วน</h2></header><div class="actions-q">
+    <button class="btn primary" data-f="deliver">ลงสินค้า</button><button class="btn gold" data-f="settle">เก็บยอด</button>
+    <button class="btn" data-f="pay">รับเงิน</button><button class="btn" data-f="trip">บันทึกเดินทาง</button>
+    <button class="btn" data-f="fb">บันทึกฟีดแบ็ก</button><button class="btn" data-f="exp">บันทึกรายจ่าย</button>
+    <button class="btn" data-f="in">รับสินค้าเข้าสต็อก</button><button class="btn" data-f="sample">แจกชิม/ตัวอย่าง</button>
+    <button class="btn" data-f="shop">เพิ่มร้านค้า</button></div></section></div>`;
+  return h+shopTable(SC);
+}
+function targetBlock(M){
+  const tu=n(cfg('target_units')),ts=n(cfg('target_sales'));if(S.period!=='month'||(!tu&&!ts))return'';
+  const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),pace=d.getDate()/dim;
+  const row=(l,cur,tg,fmt)=>`<div class="mrow"><div class="lab"><b>${l}</b><span>${fmt(cur)} / ${fmt(tg)} · ${P(cur/tg)}</span></div><div class="prog" title="เส้นขาว = ควรถึงตอนนี้"><i style="width:${Math.min(100,cur/tg*100)}%"></i><em style="left:${pace*100}%"></em></div></div>`;
+  return`<section class="panel"><h3>เป้าเดือนนี้</h3>${ts?row('ยอดขาย',M.rev,ts,B):''}${tu?row('จำนวนซอง',M.units,tu,v=>Q(v)+' ซอง'):''}<p class="note">เส้นขาวคือจุดที่ควรถึงตามจำนวนวันที่ผ่านไป (${d.getDate()}/${dim} วัน)</p></section>`;
+}
+function shopTable(SC,title='ร้านค้า · คะแนนและยอด'){
+  const rows=SC.filter(s=>s.id!=='direct'||s.units).sort((a,b)=>(b.contrib)-(a.contrib));
+  const empty=S.shops.length?'':`<div class="empty">ยังไม่มีร้านค้า<div><button class="btn primary" data-f="shop">เพิ่มร้านค้า</button></div></div>`;
+  const known=new Set(rows.map(r=>r.id));
+  S.shops.filter(s=>!known.has(s.id)).forEach(s=>rows.push({id:s.id,shop:s,units:0,at:0,rev:0,contrib:0,owed:0,st:null,actions:[],grade:'',ageDays:0}));
+  if(!rows.length)return`<section class="sec"><header><h2>${title}</h2></header>${empty}</section>`;
+  return`<section class="sec"><header><h2>${title}</h2><p class="sub">เรียงตามกำไรหลังหักค่าเดินทาง · แตะเพื่อดูรายละเอียด</p></header><div class="scroll"><table>
+  <thead><tr><th>ร้าน</th><th>เกรด</th><th>ขายได้</th><th>ขายออก%</th><th>อยู่ที่ร้าน</th><th>ยอดขาย</th><th>กำไรหลังเดินทาง</th><th>ค้าง</th><th style="text-align:left">ควรทำ</th></tr></thead>
+  <tbody>${rows.map(s=>`<tr class="click" data-shop="${esc(s.id)}"><td>${esc(s.shop.name)}<div class="note">${esc(s.id==='direct'?'ขายตรง':(s.shop.channel||'')+(s.shop.area?' · '+s.shop.area:''))}</div></td>
+  <td>${s.grade?`<span class="grade ${s.grade}">${s.grade}</span>`:''}</td><td class="num">${Q(s.units)}</td><td class="num">${P(s.st)}</td><td class="num">${Q(s.at)}</td><td class="num">${B(s.rev)}</td><td class="num ${s.contrib<0?'owe':''}">${B(s.contrib)}</td><td class="num ${s.owed>0.5?'owe':'ok'}">${B(Math.max(0,s.owed))}${s.ageDays?`<div class="note">${s.ageDays} วัน</div>`:''}</td>
+  <td style="text-align:left;white-space:normal;min-width:160px"><div class="act">${s.actions.map(a=>`<span class="${a[0]}">${esc(a[1])}</span>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>
+  <p class="note">เกรด A = ร้านที่ทำกำไรรวมกัน 70% แรก, B = 20% ถัดไป, C = ที่เหลือหรือขาดทุน · ขายออก% = ขายได้ ÷ จำนวนที่ฝาก</p></section>`;
+}
+function vAna(){
+  const r=range(S.period),M=metrics(r),SC=scorecard(),mon=monthly(6);
+  let h=`<section class="sec"><header><h2>วิเคราะห์การขาย</h2></header>${periodBar()}</section>`;
+  h+=`<section class="panel"><h3>ยอดขาย 6 เดือนล่าสุด แยกรส</h3>${vstack(mon)}
+   <div class="scroll"><table><thead><tr><th>เดือน</th>${mon.map(m=>`<th>${thMonth(m.ym)}</th>`).join('')}</tr></thead><tbody>
+   <tr><td>ซองที่ขาย</td>${mon.map(m=>`<td class="num">${Q(m.units)}</td>`).join('')}</tr>
+   <tr><td>กำไรขั้นต้น</td>${mon.map(m=>`<td class="num">${B(m.gross)}</td>`).join('')}</tr>
+   <tr><td>กำไรสุทธิ</td>${mon.map(m=>`<td class="num ${m.net<0?'owe':''}">${B(m.net)}</td>`).join('')}</tr></tbody></table></div></section>`;
+  const fl=FL.map(f=>({...f,...M.fl[f.k]}));
+  h+=`<div class="grid2b"><section class="panel"><h3>รสชาติ · ${r.label}</h3>${hbars(fl.map(f=>({l:f.th,v:f.units,c:f.c,img:IMG(f.k),sub:M.units?P(f.units/M.units):''})),v=>Q(v)+' ซอง')}
+   <div class="scroll"><table><thead><tr><th>รส</th><th>ยอดขาย</th><th>กำไรขั้นต้น</th><th>มาร์จิ้น</th><th>คะแนน</th></tr></thead><tbody>${fl.map(f=>`<tr><td><img class="thumb" src="${IMG(f.k)}" alt="">${f.th}</td><td class="num">${B(f.rev)}</td><td class="num">${B(f.rev-f.cogs)}</td><td class="num">${P(f.rev?(f.rev-f.cogs)/f.rev:null)}</td><td class="stars">${f.fbN?stars(f.fbSum/f.fbN):'–'}</td></tr>`).join('')}</tbody></table></div></section>`;
+  const ch=Object.entries(M.ch).map(([l,x])=>({l,v:x.rev,u:x.units,g:x.rev-x.cogs})).sort((a,b)=>b.v-a.v);
+  h+=`<section class="panel"><h3>ช่องทางขาย · ${r.label}</h3>${ch.length?hbars(ch.map(c=>({l:c.l,v:c.v,sub:Q(c.u)+' ซอง'})),B,'var(--hand)'):'<p class="note">ยังไม่มียอดขายในช่วงนี้</p>'}
+   <p class="note">ดูว่าร้านประเภทไหนขายดี เพื่อเลือกหาร้านใหม่แบบเดียวกัน</p></section></div>`;
+  const cons=SC.filter(s=>s.st!=null).sort((a,b)=>b.st-a.st);
+  h+=`<div class="grid2b"><section class="panel"><h3>อัตราขายออกของร้านฝากขาย (ทั้งหมด)</h3>${cons.length?hbars(cons.map(s=>({l:s.shop.name,v:s.st*100,c:s.st>=.7?'var(--good)':s.st<.3?'var(--bad)':'var(--gold)',sub:`${Q(s.sold)}/${Q(s.cdel)}`})),v=>Math.round(v)+'%'):'<p class="note">ยังไม่มีร้านฝากขายที่เก็บยอดแล้ว</p>'}
+   <p class="note">เขียว ≥70% ขายดี · แดง <30% ขายช้า</p></section>`;
+  const B1=[0,0,0,0];SC.forEach(s=>{if(s.owed<=0.5)return;const a=s.ageDays;B1[a<=15?0:a<=30?1:a<=60?2:3]+=s.owed});
+  const lab=['0–15 วัน','16–30 วัน','31–60 วัน','เกิน 60 วัน'],col=['var(--good)','var(--gold)','var(--warn)','var(--bad)'];
+  h+=`<section class="panel"><h3>อายุเงินค้างรับ</h3>${B1.some(Boolean)?hbars(B1.map((v,i)=>({l:lab[i],v,c:col[i]})),B):'<p class="note">ไม่มีเงินค้าง</p>'}
+   <p class="note">นับจากวันที่ขายที่ยังไม่ได้รับเงิน (เงินเข้าหักยอดเก่าสุดก่อน)</p></section></div>`;
+  const re=SC.filter(s=>s.need>0);
+  h+=`<section class="panel"><h3>แผนเติมของรอบหน้า (ทุก ${cfg('cycle_days')} วัน)</h3>${re.length?`<div class="scroll"><table><thead><tr><th>ร้าน</th>${FL.map(f=>`<th><img class="thumb" src="${IMG(f.k)}" alt="">${f.th}</th>`).join('')}<th>รวม</th><th>ขาย/สัปดาห์</th></tr></thead><tbody>${re.map(s=>`<tr><td>${esc(s.shop.name)}</td>${FL.map(f=>`<td class="num">${s.restock[f.k]||'–'}</td>`).join('')}<td class="num"><b>${s.need}</b></td><td class="num">${Q(s.vel)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">ยังไม่มีร้านที่ต้องเติม (ต้องมีการเก็บยอดอย่างน้อย 1 ครั้งจึงคำนวณได้)</p>'}
+   <p class="note">คำนวณจากความเร็วขายของแต่ละรส × รอบเยี่ยมร้าน + สำรอง 20% − ของที่ยังอยู่ที่ร้าน</p></section>`;
+  const fixed=M.opex+M.travel+M.sample,cpu=M.units?M.gross/M.units:0;
+  h+=`<section class="panel"><h3>เศรษฐศาสตร์ต่อซอง · ${r.label}</h3><div class="figs">
+    ${kpi('ราคาขายเฉลี่ย',M.avgPrice?B2(M.avgPrice):'–','ต่อซอง')}
+    ${kpi('ต้นทุนสินค้า',M.units?B2(M.cogs/M.units):'–','ต่อซอง')}
+    ${kpi('ค่าเดินทาง',M.travelPerUnit!=null?B2(M.travelPerUnit):'–','ต่อซอง')}
+    ${kpi('กำไรสุทธิ',M.units?B2(M.net/M.units):'–','ต่อซอง',M.net<0?'owed':'gain')}
+    ${kpi('จุดคุ้มทุน',cpu>0&&fixed>0?Q(Math.ceil(fixed/cpu))+' ซอง':'–',`ค่าใช้จ่าย ${B(fixed)} ในช่วงนี้`)}</div></section>`;
+  return h+shopTable(SC,'สกอร์การ์ดร้านค้า');
+}
+function vShops(){
+  const SC=scorecard();
+  if(S.shop)return vShopDetail(SC,S.shop);
+  return`<section class="sec"><header><h2>ร้านค้า</h2><button class="btn primary" data-f="shop">+ เพิ่มร้านค้า</button></header></section>`+shopTable(SC,'ทุกร้าน');
+}
+function vShopDetail(SC,id){
+  const s0=shopOf(id);if(!s0){S.shop=null;return vShops()}
+  const c=SC.find(x=>x.id===id)||{fl:{},actions:[],restock:{}};
+  const tr=FL.map(f=>{const x=c.fl?.[f.k]||{cdel:0,bought:0,sold:0,ret:0,dmg:0,at:0};return`<tr><td><img class="thumb" src="${IMG(f.k)}" alt="">${f.th}</td><td class="num">${Q(x.cdel)}</td><td class="num">${Q(x.bought)}</td><td class="num">${Q(x.sold)}</td><td class="num">${Q(x.ret)}</td><td class="num">${Q(x.dmg)}</td><td class="num"><b>${Q(x.at)}</b></td><td class="num">${c.restock?.[f.k]||'–'}</td></tr>`}).join('');
+  const hist=[...S.moves.filter(m=>m.shopId===id),...S.pays.filter(p=>(p.shopId||'direct')===id&&!p.moveId).map(p=>({...p,kind:'pay'})),...S.trips.filter(t=>split(t.shopIds).includes(id)).map(t=>({...t,kind:'trip'})),...S.fbs.filter(f=>f.shopId===id).map(f=>({...f,kind:'fbk'}))].sort(byDate);
+  return`<section class="sec"><button class="back" data-back>← ร้านค้าทั้งหมด</button>
+  <div class="shopcard"><div><h2>${esc(s0.name)} ${c.grade?`<span class="grade ${c.grade}">${c.grade}</span>`:''}<span class="tag">${s0.type==='consign'?'ฝากขาย':'ซื้อขาด'}</span></h2>
+  <p class="sub">${[s0.channel,s0.area,s0.km?Q(s0.km)+' กม. จาก'+cfg('base_name'):'',s0.phone,s0.price?'ราคาร้าน '+B(s0.price)+'/ซอง':''].filter(Boolean).map(esc).join(' · ')}</p>${s0.address?`<p class="note">${esc(s0.address)}</p>`:''}</div>
+  ${id!=='direct'?`<button class="btn small" data-f="shop" data-id="${esc(id)}">แก้ไขร้าน</button>`:''}</div>
+  ${c.actions.length?`<div class="act">${c.actions.map(a=>`<span class="${a[0]}">${esc(a[1])}</span>`).join('')}</div>`:''}</section>
+  <section class="figs">${kpi('ยอดขายรวม',B(c.rev),`${Q(c.units)} ซอง · ${Q(c.vel)} ซอง/สัปดาห์`)}${kpi('กำไรหลังเดินทาง',B(c.contrib),`ขั้นต้น ${B(c.gross)} − เดินทาง ${B(c.travel)} (${c.visits||0} ครั้ง)`,c.contrib<0?'owed':'gain')}
+  ${kpi('รับแล้ว',B(c.paid),`สด ${B(c.cash)} · โอน ${B(c.tr)}`)}${kpi('ค้างจ่าย',B(Math.max(0,c.owed||0)),c.ageDays?`ค้างนานสุด ${c.ageDays} วัน`:'','owed')}
+  ${kpi('ขายออก / คืน',`${P(c.st)} / ${P(c.rr)}`,`อยู่ที่ร้าน ${Q(c.at)} ซอง`)}${kpi('ไปล่าสุด',c.since!=null?c.since+' วันก่อน':'–',c.rating!=null?'คะแนน '+stars(c.rating):'')}</section>
+  <div class="actions-q" style="grid-template-columns:repeat(auto-fit,minmax(9em,1fr))">
+    <button class="btn primary" data-f="deliver" data-id="${esc(id)}">ลงสินค้า</button>
+    ${id!=='direct'?`<button class="btn gold" data-f="settle" data-id="${esc(id)}">เก็บยอด / เก็บคืน</button>`:''}
+    <button class="btn" data-f="pay" data-id="${esc(id)}">รับเงิน</button>
+    ${id!=='direct'?`<button class="btn" data-f="trip" data-id="${esc(id)}">บันทึกเดินทาง</button>`:''}
+    <button class="btn" data-f="fb" data-id="${esc(id)}">บันทึกฟีดแบ็ก</button></div>
+  <section class="sec"><h2>แยกรส</h2><div class="scroll"><table><thead><tr><th>รส</th><th>ฝาก</th><th>ซื้อขาด</th><th>ขายได้(ฝาก)</th><th>คืน</th><th>เสีย</th><th>อยู่ที่ร้าน</th><th>ควรเติม</th></tr></thead><tbody>${tr}</tbody></table></div></section>
+  <section class="sec"><h2>ประวัติ</h2>${hist.length?`<div class="hist">${hist.map(histRow).join('')}</div>`:`<div class="empty">ยังไม่มีรายการของร้านนี้</div>`}</section>`;
+}
+const qtyText=(q,label)=>{const p=FL.filter(f=>n(q?.[f.k])).map(f=>`${f.th} ${Q(q[f.k])}`);return p.length?(label?label+' ':'')+p.join(' · '):''};
+function byDate(a,b){return String(b.date||'').localeCompare(String(a.date||''))||n(b.createdAt)-n(a.createdAt)}
+function histRow(m){
+  let title='',det=[],amount='',slip='',table='moves';
+  const pay=m.kind==='pay'?m:(m.kind==='trip'||m.kind==='fbk')?null:S.pays.find(p=>p.moveId===m.id);
+  if(m.kind==='in'){title='รับสินค้าเข้าสต็อก';det.push(qtyText(m.qty))}
+  else if(m.kind==='sample'){title='แจกชิม/ตัวอย่าง';det.push(qtyText(m.qty));amount='ต้นทุน '+B(FL.reduce((a,f)=>a+n(m.qty?.[f.k])*cost(f.k),0))}
+  else if(m.kind==='deliver'){title=m.mode==='consign'?'ลงฝากขาย':(m.shopId==='direct'?'ขายตรง':'ขายขาด');det.push(qtyText(m.qty));det.push(`${B2(m.price)}/ซอง`);if(m.mode!=='consign')amount=B(sumQ(m.qty)*n(m.price))}
+  else if(m.kind==='settle'){title='เก็บยอด';det.push(qtyText(m.qty,'ขายได้')||'ขายได้ 0');const r=qtyText(m.ret,'คืน'),d=qtyText(m.dmg,'เสีย');if(r)det.push(r);if(d)det.push(d);amount=B(sumQ(m.qty)*n(m.price))}
+  else if(m.kind==='pay'){title='รับเงิน';table='payments'}
+  else if(m.kind==='trip'){title='เดินทาง · '+esc(m.purpose||'');table='trips';amount=B(tripCost(m));det.push(`${Q(m.km)} กม. ${VEH[m.vehicle]||''}`)}
+  else if(m.kind==='fbk'){title='ฟีดแบ็ก '+`<span class="stars">${n(m.rating)?stars(n(m.rating)):''}</span>`;table='feedback';det.push(esc(m.comment||''))}
+  if(pay&&(n(pay.cash)||n(pay.transfer)))det.push(`รับ สด ${B(pay.cash)} · โอน ${B(pay.transfer)}`);
+  const src=slipSrc(pay?.slip);if(src)slip=`<a href="${esc(slipLink(pay.slip))}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="สลิป"></a>`;
+  if(m.note&&m.kind!=='fbk')det.push(esc(m.note));
+  return`<div class="hrow"><time>${thDate(m.date)}</time><div class="t"><b>${title}</b>${S.tab!=='shops'&&m.shopId?` · ${esc(shopName(m.shopId))}`:''}${amount?` · ${amount}`:''}<div>${det.filter(Boolean).join(' · ')}</div></div>
+  <div style="display:flex;gap:6px;align-items:center">${slip}<button class="btn small danger" data-del="${table}" data-id="${esc(m.id)}">ลบ</button></div></div>`;
+}
+function vStock(){
+  const{st}=stock();
+  const cards=FL.map(f=>{const x=st[f.k];return`<div class="prod" style="--c:${f.c}"><img src="${IMG(f.k)}" alt="${f.th}"><div><h3>${f.th}</h3>
+    <div class="big">${Q(x.hand)} <small>ซองในมือ</small></div><ul><li>ฝากที่ร้าน <b>${Q(x.at)}</b> · ขายแล้ว <b>${Q(x.sold)}</b></li><li>แจก <b>${Q(x.sample)}</b> · เสีย <b>${Q(x.dmg)}</b></li><li>มูลค่าในมือ <b>${B(x.hand*cost(f.k))}</b></li></ul></div></div>`}).join('');
+  let tr='';const T={in:0,out:0,ret:0,hand:0,at:0,sold:0,sample:0,dmg:0};
+  for(const f of FL){const x=st[f.k];for(const k in T)T[k]+=x[k];
+    tr+=`<tr><td><img class="thumb" src="${IMG(f.k)}" alt="">${f.th}</td>${['in','out','ret','hand','at','sold','sample','dmg'].map(k=>`<td class="num">${k==='hand'?'<b>'+Q(x[k])+'</b>':Q(x[k])}</td>`).join('')}</tr>`}
+  const ins=S.moves.filter(m=>m.kind==='in'||m.kind==='sample').sort(byDate);
+  return`<section class="sec"><header><h2>สต็อกแยกรส</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-f="sample">แจกชิม/ตัวอย่าง</button><button class="btn primary" data-f="in">+ รับสินค้าเข้าสต็อก</button></div></header><div class="prods">${cards}</div>
+  <p class="sub">ในมือ = รับเข้า − ส่งออก(รวมแจก) + เก็บคืน · มูลค่าคิดจากต้นทุน/ซอง</p>
+  <div class="scroll"><table><thead><tr><th>รส</th><th>รับเข้า</th><th>ส่งออก</th><th>เก็บคืน</th><th>ในมือ</th><th>ฝากที่ร้าน</th><th>ขายแล้ว</th><th>แจก</th><th>เสีย</th></tr></thead>
+  <tbody>${tr}</tbody><tfoot><tr><td>รวม</td>${['in','out','ret','hand','at','sold','sample','dmg'].map(k=>`<td class="num">${Q(T[k])}</td>`).join('')}</tr></tfoot></table></div></section>
+  <section class="sec"><header><h2>ประวัติรับเข้า & แจกชิม</h2></header>${ins.length?`<div class="hist">${ins.map(histRow).join('')}</div>`:`<div class="empty">ยังไม่มีการรับสินค้าเข้า</div>`}</section>`;
+}
+function vTrip(){
+  const r=range(S.period),M=metrics(r),list=S.trips.filter(t=>inR(t.date,r)).sort(byDate);
+  const pr=Object.entries(M.purpose).map(([l,x])=>({l,v:x.cost,sub:`${x.n} เที่ยว · ${Q(x.km)} กม.`})).sort((a,b)=>b.v-a.v);
+  const SC=scorecard().filter(s=>s.travel>0).sort((a,b)=>(b.tpu||0)-(a.tpu||0));
+  return`<section class="sec"><header><h2>การเดินทาง</h2><button class="btn primary" data-f="trip">+ บันทึกเดินทาง</button></header>${periodBar()}</section>
+  <section class="figs">${kpi('ค่าเดินทาง',B(M.travel),`${M.trips} เที่ยว`)}${kpi('ระยะทาง',Q(M.km)+' กม.',M.trips?`เฉลี่ย ${Q(M.km/M.trips)} กม./เที่ยว`:'')}
+  ${kpi('ต่อกิโลเมตร',M.km?B2(M.travel/M.km):'–','รวมทางด่วน/จอดรถ')}${kpi('ต่อซองที่ขาย',M.travelPerUnit!=null?B2(M.travelPerUnit):'–',`ขาย ${Q(M.units)} ซอง`,M.travelPerUnit>n(cfg('travel_warn'))?'owed':'')}
+  ${kpi('% ของยอดขาย',P(M.rev?M.travel/M.rev:null),'ควรต่ำกว่า 10%')}</section>
+  <div class="grid2b"><section class="panel"><h3>ค่าเดินทางตามวัตถุประสงค์</h3>${pr.length?hbars(pr,B,'var(--hand)'):'<p class="note">ยังไม่มีการเดินทางในช่วงนี้</p>'}</section>
+  <section class="panel"><h3>ค่าเดินทางต่อซอง แยกร้าน (ทั้งหมด)</h3>${SC.length?hbars(SC.map(s=>({l:s.shop.name,v:s.tpu||0,c:(s.tpu||0)>n(cfg('travel_warn'))?'var(--bad)':'var(--good)',sub:`รวม ${B(s.travel)}`})),B2):'<p class="note">ยังไม่มีการเดินทางที่ระบุร้าน</p>'}
+  <p class="note">ค่าเดินทางแต่ละเที่ยวหารเท่ากันตามจำนวนร้านที่แวะ · แดง = เกิน ${B(cfg('travel_warn'))}/ซอง</p></section></div>
+  <section class="sec"><h2>รายการเดินทาง</h2>${list.length?`<div class="scroll"><table><thead><tr><th>วันที่ · วัตถุประสงค์</th><th>ร้านที่แวะ</th><th>ยานพาหนะ</th><th>กม.</th><th>น้ำมัน/ค่ารถ</th><th>ทางด่วน/จอด/อื่นๆ</th><th>รวม</th><th></th></tr></thead><tbody>
+  ${list.map(t=>`<tr><td>${thDate(t.date)} · ${esc(t.purpose)}${t.note?`<div class="note">${esc(t.note)}</div>`:''}</td><td style="text-align:left;white-space:normal">${split(t.shopIds).map(id=>esc(shopName(id))).join(', ')||'–'}</td><td>${VEH[t.vehicle]||''}</td><td class="num">${Q(t.km)}</td><td class="num">${n(t.fuel)?B(t.fuel):`<span class="note">≈${B(n(t.km)*n(cfg('rate_'+(t.vehicle||'car'))))}</span>`}</td><td class="num">${B(n(t.toll)+n(t.other))}</td><td class="num"><b>${B(tripCost(t))}</b></td><td><button class="btn small danger" data-del="trips" data-id="${esc(t.id)}">ลบ</button></td></tr>`).join('')}
+  </tbody><tfoot><tr><td>รวม</td><td></td><td></td><td class="num">${Q(M.km)}</td><td></td><td></td><td class="num">${B(M.travel)}</td><td></td></tr></tfoot></table></div>`:'<div class="empty">ยังไม่มีการเดินทางในช่วงนี้ บันทึกทุกเที่ยวที่ไปส่งของ เก็บเงิน หรือหาร้านใหม่</div>'}
+  <p class="note">ถ้าไม่ใส่ค่าน้ำมันจริง ระบบคิดจาก กม. × อัตราในหน้าตั้งค่า (รถยนต์ ${B2(cfg('rate_car'))}/กม. · มอเตอร์ไซค์ ${B2(cfg('rate_moto'))}/กม.)</p></section>`;
+}
+function vFb(){
+  const r=range(S.period),inP=S.fbs.filter(f=>inR(f.date,r));
+  const list=inP.filter(f=>S.fbFilter==='all'||(S.fbFilter==='open'?f.status!=='done':f.status==='done')).sort(byDate);
+  const rated=inP.filter(f=>n(f.rating)),avg=rated.length?rated.reduce((a,f)=>a+n(f.rating),0)/rated.length:null;
+  const tc={};inP.forEach(f=>split(f.tags).forEach(t=>tc[t]=(tc[t]||0)+1));const tags=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const fl=FL.map(f=>{const x=rated.filter(y=>y.flavor===f.k);return{...f,n:x.length,avg:x.length?x.reduce((a,y)=>a+n(y.rating),0)/x.length:null}});
+  const pos=rated.filter(f=>n(f.rating)>=4).length,neg=rated.filter(f=>n(f.rating)<=2).length;
+  return`<section class="sec"><header><h2>ฟีดแบ็กจากร้านและลูกค้า</h2><button class="btn primary" data-f="fb">+ บันทึกฟีดแบ็ก</button></header>${periodBar()}</section>
+  <section class="figs">${kpi('ความเห็นทั้งหมด',inP.length,`ยังไม่ปิด ${inP.filter(f=>f.status!=='done').length}`)}${kpi('คะแนนเฉลี่ย',avg!=null?avg.toFixed(1)+' / 5':'–',`<span class="stars">${stars(avg)}</span>`)}
+  ${kpi('พอใจ (4–5 ดาว)',P(rated.length?pos/rated.length:null),`${pos} ความเห็น`,'gain')}${kpi('ไม่พอใจ (1–2 ดาว)',P(rated.length?neg/rated.length:null),`${neg} ความเห็น`,neg?'owed':'')}</section>
+  <div class="grid2b"><section class="panel"><h3>คะแนนแยกรส</h3>${hbars(fl.map(f=>({l:f.th,v:f.avg||0,c:f.c,img:IMG(f.k),sub:f.n+' ความเห็น'})),v=>v?v.toFixed(1):'–')}</section>
+  <section class="panel"><h3>หัวข้อที่ถูกพูดถึงบ่อย</h3>${tags.length?hbars(tags.map(([l,v])=>({l,v})),v=>v+' ครั้ง','var(--gold)'):'<p class="note">ยังไม่มีหัวข้อ</p>'}</section></div>
+  <section class="sec"><header><h2>ความเห็น</h2><div class="period">${[['open','ยังไม่ปิด'],['done','เสร็จแล้ว'],['all','ทั้งหมด']].map(([k,l])=>`<button type="button" data-fbf="${k}" aria-pressed="${S.fbFilter===k}">${l}</button>`).join('')}</div></header>
+  ${list.length?`<div class="grid2b">${list.map(f=>`<article class="fbcard"><header><b>${f.source==='shop'?esc(shopName(f.shopId)):esc(f.customer||'ลูกค้า')}</b><span class="stars">${n(f.rating)?stars(n(f.rating)):''}</span></header>
+   <div class="note">${thDate(f.date)} · ${f.source==='shop'?'ร้านค้า':'ลูกค้า'+(f.channel?' ('+esc(f.channel)+')':'')} · ${f.flavor&&f.flavor!=='all'?esc(FL.find(x=>x.k===f.flavor)?.th||''):'ทุกรส'}</div>
+   ${f.comment?`<p>${esc(f.comment)}</p>`:''}${split(f.tags).length?`<div class="tags">${split(f.tags).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+   ${f.action?`<p class="note">สิ่งที่ทำ: ${esc(f.action)}</p>`:''}
+   <div style="display:flex;gap:6px;justify-content:space-between;align-items:center"><button class="st ${esc(f.status||'new')}" data-fbst="${esc(f.id)}" title="แตะเพื่อเปลี่ยนสถานะ">${STATUS[f.status]||'ใหม่'}</button><span><button class="btn small" data-f="fb" data-edit="${esc(f.id)}">แก้ไข</button> <button class="btn small danger" data-del="feedback" data-id="${esc(f.id)}">ลบ</button></span></div></article>`).join('')}</div>`:'<div class="empty">ยังไม่มีความเห็นในรายการนี้ จดทุกคำติชมจากร้านและลูกค้า เช่น รสไหนขายดี เค็มไป อยากได้ซองใหญ่</div>'}</section>`;
+}
+function vAcc(){
+  const r=range(S.period),mon=monthly(12).filter(m=>m.rev||m.cashIn||m.cashOut).reverse();
+  const ps=S.pays.filter(p=>inR(p.date,r)).sort(byDate),es=S.exps.filter(e=>inR(e.date,r)).sort(byDate),M=metrics(r);
+  const pl=[['ยอดขาย','rev'],['− ต้นทุนสินค้าที่ขาย','cogs'],['= กำไรขั้นต้น','gross',1],['− ค่าเดินทาง','travel'],['− แจกชิม/ตัวอย่าง (ต้นทุน)','sample'],['− ค่าใช้จ่ายดำเนินงาน','opex'],['= กำไรสุทธิ','net',1]];
+  const cf=[['รับเงินสด','cash'],['รับเงินโอน','tr'],['− ซื้อวัตถุดิบ/ซอง/ผลิต','prodExp'],['− ค่าเดินทาง','travel'],['− ค่าใช้จ่ายดำเนินงาน','opex'],['= เงินสดสุทธิ','cashNet',1]];
+  const tbl=(rows)=>`<div class="scroll"><table><thead><tr><th>รายการ</th>${mon.map(m=>`<th>${thMonth(m.ym)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,k,b])=>`<tr><td>${b?'<b>'+l+'</b>':l}</td>${mon.map(m=>`<td class="num ${b&&m[k]<0?'owe':''}">${b?'<b>'+B(m[k])+'</b>':B(m[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return`<section class="sec"><header><h2>บัญชี</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-csv>ดาวน์โหลด CSV</button><button class="btn" data-f="exp">+ รายจ่าย</button><button class="btn primary" data-f="pay">+ รับเงิน</button></div></header></section>
+  <section class="panel"><h3>งบกำไรขาดทุนรายเดือน</h3>${mon.length?tbl(pl):'<p class="note">ยังไม่มีข้อมูล</p>'}
+  <p class="note">กำไรคิดแบบนักบัญชี: ยอดขายนับเมื่อขาย/เก็บยอด, ต้นทุนสินค้าคิดจากต้นทุน/ซอง × ซองที่ขาย (ค่าวัตถุดิบ/ซองที่จ่ายไปจึงไม่ถูกหักซ้ำ)</p></section>
+  <section class="panel"><h3>กระแสเงินสดรายเดือน</h3>${mon.length?tbl(cf):'<p class="note">ยังไม่มีข้อมูล</p>'}
+  <p class="note">เงินจริงที่เข้า-ออก รวมเงินซื้อวัตถุดิบ ใช้ดูว่าเงินหมุนพอไหม</p></section>
+  ${periodBar()}
+  <div class="grid2b"><section class="sec"><h2>รับเงิน · ${r.label}</h2>${ps.length?`<div class="scroll"><table><thead><tr><th>วันที่ · ร้าน</th><th>สด</th><th>โอน</th><th>สลิป</th><th></th></tr></thead><tbody>${ps.map(p=>{const l=slipLink(p.slip);return`<tr><td>${thDate(p.date)} · ${esc(shopName(p.shopId||'direct'))}${p.note?`<div class="note">${esc(p.note)}</div>`:''}</td><td class="num">${n(p.cash)?B(p.cash):'–'}</td><td class="num">${n(p.transfer)?B(p.transfer):'–'}</td><td>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">ดู</a>`:''}</td><td><button class="btn small danger" data-del="payments" data-id="${esc(p.id)}">ลบ</button></td></tr>`}).join('')}</tbody><tfoot><tr><td>รวม</td><td class="num">${B(M.cash)}</td><td class="num">${B(M.tr)}</td><td></td><td></td></tr></tfoot></table></div>`:'<div class="empty">ยังไม่มีการรับเงินในช่วงนี้</div>'}</section>
+  <section class="sec"><h2>รายจ่าย · ${r.label}</h2>${es.length?`<div class="scroll"><table><thead><tr><th>วันที่ · หมวด</th><th>จำนวน</th><th>จ่าย</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${thDate(e.date)} · ${esc(e.cat)}${e.note?`<div class="note">${esc(e.note)}</div>`:''}</td><td class="num">${B(e.amount)}</td><td>${e.method==='transfer'?'โอน':'สด'}</td><td><button class="btn small danger" data-del="expenses" data-id="${esc(e.id)}">ลบ</button></td></tr>`).join('')}</tbody><tfoot><tr><td>รวม</td><td class="num">${B(M.prodExp+M.opex)}</td><td></td><td></td></tr></tfoot></table></div>`:'<div class="empty">ยังไม่มีรายจ่ายในช่วงนี้</div>'}
+  ${Object.keys(M.expCat).length?`<div class="panel">${hbars(Object.entries(M.expCat).map(([l,v])=>({l,v})).sort((a,b)=>b.v-a.v),B,'var(--hand)')}</div>`:''}</section></div>`;
+}
+function vSet(){
+  const c=k=>esc(S.cfg[k]??'');
+  return`<section class="sec"><header><h2>ต้นทุนและราคาต่อซอง</h2></header><p class="sub">ใช้คำนวณกำไรและมูลค่าสต็อก ราคาส่ง/ฝากเป็นค่าเริ่มต้นตอนลงสินค้า แก้ได้ทุกครั้ง</p>
+  <form id="prodform" class="prodgrid">${FL.map(f=>{const p=prod(f.k);return`<div class="prow"><div class="nm"><img src="${IMG(f.k)}" alt=""><b>${f.th}</b></div>
+  <label class="f">ต้นทุน/ซอง<input id="p-${f.k}-cost" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.cost??'')}" placeholder="0"></label>
+  <label class="f">ราคาส่ง/ฝาก<input id="p-${f.k}-whole" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.whole??'')}" placeholder="59"></label>
+  <label class="f">ราคาปลีก<input id="p-${f.k}-retail" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.retail??'')}" placeholder="79"></label></div>`}).join('')}
+  <p class="note">ต้นทุน/ซอง = (ค่าปลา + ผงปรุง + น้ำมัน + ซอง + สติกเกอร์ + ค่าแรง) ÷ จำนวนซองที่ผลิตได้</p>
+  <div><button class="btn primary">บันทึกราคา</button></div></form></section>
+  <section class="sec"><h2>ค่าเดินทาง เป้าหมาย และรอบเยี่ยมร้าน</h2>
+  <form id="cfgform" class="panel"><div class="grid2">
+   <label class="f">ค่ารถยนต์ (บาท/กม.)<input id="c-rate_car" type="number" min="0" step="any" inputmode="decimal" value="${c('rate_car')}"></label>
+   <label class="f">ค่ามอเตอร์ไซค์ (บาท/กม.)<input id="c-rate_moto" type="number" min="0" step="any" inputmode="decimal" value="${c('rate_moto')}"></label>
+   <label class="f">อื่นๆ (บาท/กม.)<input id="c-rate_other" type="number" min="0" step="any" inputmode="decimal" value="${c('rate_other')}"></label>
+   <label class="f">เตือนเมื่อค่าเดินทางเกิน (บาท/ซอง)<input id="c-travel_warn" type="number" min="0" step="any" inputmode="decimal" value="${c('travel_warn')}"></label>
+   <label class="f">รอบเยี่ยม/เติมของ (วัน)<input id="c-cycle_days" type="number" min="1" step="1" inputmode="numeric" value="${c('cycle_days')}"></label>
+   <label class="f">จุดออกเดินทาง<input id="c-base_name" type="text" maxlength="60" value="${c('base_name')}"></label>
+   <label class="f">เป้ายอดขาย/เดือน (บาท)<input id="c-target_sales" type="number" min="0" step="any" inputmode="decimal" value="${c('target_sales')}" placeholder="เช่น 10000"></label>
+   <label class="f">เป้าจำนวน/เดือน (ซอง)<input id="c-target_units" type="number" min="0" step="1" inputmode="numeric" value="${c('target_units')}" placeholder="เช่น 150"></label></div>
+   <p class="note">ค่ารถยนต์โดยประมาณ: ราคาน้ำมันต่อลิตร ÷ กม. ที่วิ่งได้ต่อลิตร (เช่น 32 ÷ 12 ≈ 2.7) บวกค่าสึกหรอเล็กน้อย</p>
+   <div><button class="btn primary">บันทึกการตั้งค่า</button></div></form></section>`;
+}
+
+/* ================= forms ================= */
+const dlg=$('#dlg'),frm=$('#frm');
+const shopOpts=(sel,consignOnly,withNone)=>(withNone?'<option value="">— ไม่ระบุ —</option>':'')+(consignOnly?S.shops:allShops()).map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('');
+const dateField=v=>`<label class="f">วันที่<input id="f-date" type="date" value="${esc(v||today())}" required></label>`;
+const noteField=v=>`<label class="f">หมายเหตุ<input id="f-note" type="text" maxlength="200" value="${esc(v||'')}"></label>`;
+const qtyBlock=cols=>`<div class="qrows" style="--n:${cols.length}"><div class="q head"><span>รส</span>${cols.map(c=>`<span>${c.l}</span>`).join('')}</div>
+  ${FL.map(f=>`<div class="q"><span><img class="thumb" src="${IMG(f.k)}" alt="">${f.th}</span>${cols.map(c=>`<input id="${c.p}-${f.k}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${f.th} ${c.l}">`).join('')}<small id="h-${f.k}"></small></div>`).join('')}</div>`;
+const payBlock=(title='รับเงินครั้งนี้ (ถ้ามี)')=>`<fieldset><legend>${title}</legend><div class="grid2">
+  <label class="f">เงินสด (บาท)<input id="f-cash" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+  <label class="f">เงินโอน (บาท)<input id="f-tr" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label></div>
+  <label class="f">รูปสลิปโอน<input id="f-slip" type="file" accept="image/*"></label></fieldset>`;
+const val=id=>document.getElementById(id)?.value??'';
+const qty=p=>{const o={};FL.forEach(f=>{const v=Math.round(n(val(`${p}-${f.k}`)));if(v<0)fail('จำนวนต้องไม่ติดลบ');o[f.k]=v});return o};
+const defPrice=id=>{if(id==='direct')return n(prod('sauce').retail)||'';const s=S.shops.find(x=>x.id===id);return n(s?.price)||n(prod('sauce').whole)||''};
+const opt=(arr,sel)=>arr.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+const FORMS={
+  in:()=>`<h2>รับสินค้าเข้าสต็อก</h2><p class="calc">ของที่ผลิตเสร็จ/รับเข้ามือ</p>${dateField()}${qtyBlock([{p:'q',l:'จำนวนซอง'}])}${noteField()}`,
+  sample:o=>`<h2>แจกชิม / ตัวอย่าง</h2><p class="calc">ของที่แจกฟรีเพื่อการตลาด ระบบหักสต็อกและนับต้นทุนเป็นค่าการตลาด</p>${dateField()}<label class="f">แจกที่ร้าน/งาน (ถ้ามี)<select id="f-shop">${shopOpts(o.id,true,true)}</select></label>${qtyBlock([{p:'q',l:'จำนวนซอง'}])}${noteField()}`,
+  deliver:o=>`<h2>ลงสินค้า</h2>${dateField()}<label class="f">ร้าน<select id="f-shop">${shopOpts(o.id)}</select></label>
+   <div class="seg"><label><input type="radio" name="mode" value="consign" checked> ฝากขาย (เก็บยอดทีหลัง)</label><label><input type="radio" name="mode" value="sale"> ซื้อขาด / ขายเลย</label></div>
+   <label class="f">ราคาต่อซอง (บาท)<input id="f-price" type="number" min="0" step="any" inputmode="decimal"></label>
+   ${qtyBlock([{p:'q',l:'จำนวนซอง'}])}<p class="calc" id="f-calc"></p><div id="f-paywrap" hidden>${payBlock()}</div>${noteField()}`,
+  settle:o=>`<h2>เก็บยอด / เก็บคืน</h2>${dateField()}<label class="f">ร้าน<select id="f-shop">${shopOpts(o.id,true)}</select></label>
+   <label class="f">ราคาต่อซองที่ร้านขายได้ (บาท)<input id="f-price" type="number" min="0" step="any" inputmode="decimal"></label>
+   ${qtyBlock([{p:'q',l:'ขายได้'},{p:'r',l:'เก็บคืน'},{p:'d',l:'เสีย'}])}<p class="calc" id="f-calc"></p>${payBlock()}${noteField()}`,
+  pay:o=>`<h2>รับเงิน</h2>${dateField()}<label class="f">จากร้าน<select id="f-shop">${shopOpts(o.id)}</select></label><p class="calc" id="f-calc"></p>${payBlock('จำนวนเงิน')}${noteField()}`,
+  exp:()=>`<h2>บันทึกรายจ่าย</h2>${dateField()}<label class="f">หมวด<select id="f-cat"><optgroup label="ซื้อของ/ผลิต (เป็นต้นทุนสินค้า)">${opt(PROD_EXP)}</optgroup><optgroup label="ค่าใช้จ่ายดำเนินงาน">${opt(OPEX)}</optgroup></select></label>
+   <div class="grid2"><label class="f">จำนวนเงิน (บาท)<input id="f-amt" type="number" min="0" step="any" inputmode="decimal" required></label>
+   <label class="f">จ่ายโดย<select id="f-meth"><option value="cash">เงินสด</option><option value="transfer">โอน</option></select></label></div>
+   <p class="note">ค่าเดินทางให้บันทึกที่ "บันทึกเดินทาง" เพื่อเก็บระยะทางและแยกตามร้าน</p>${noteField()}`,
+  trip:o=>`<h2>บันทึกเดินทาง</h2><div class="grid2">${dateField()}<label class="f">วัตถุประสงค์<select id="t-purpose">${opt(PURPOSES)}</select></label></div>
+   <fieldset><legend>ร้านที่แวะ (เลือกได้หลายร้าน)</legend><div class="chips">${S.shops.map(s=>`<label><input type="checkbox" name="tshop" value="${esc(s.id)}"${s.id===o.id?' checked':''}> ${esc(s.name)}${s.km?` <span class="note">${Q(s.km)} กม.</span>`:''}</label>`).join('')||'<span class="note">ยังไม่มีร้าน</span>'}</div>
+   <button type="button" class="btn small" id="t-est">ประมาณระยะไป-กลับจากร้านที่เลือก</button></fieldset>
+   <div class="grid2"><label class="f">ยานพาหนะ<select id="t-veh">${Object.entries(VEH).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+   <label class="f">ระยะทางรวม (กม.)<input id="t-km" type="number" min="0" step="any" inputmode="decimal"></label>
+   <label class="f">ไมล์เริ่ม (ไม่ใส่ก็ได้)<input id="t-o1" type="number" min="0" step="any" inputmode="decimal"></label>
+   <label class="f">ไมล์จบ (ไม่ใส่ก็ได้)<input id="t-o2" type="number" min="0" step="any" inputmode="decimal"></label>
+   <label class="f">ค่าน้ำมัน/ค่ารถจริง (ว่าง = คิดอัตโนมัติ)<input id="t-fuel" type="number" min="0" step="any" inputmode="decimal"></label>
+   <label class="f">ทางด่วน/ที่จอด (บาท)<input id="t-toll" type="number" min="0" step="any" inputmode="decimal"></label>
+   <label class="f">อื่นๆ เช่น ค่าอาหาร (บาท)<input id="t-other" type="number" min="0" step="any" inputmode="decimal"></label></div>
+   <p class="calc" id="f-calc"></p>${noteField()}`,
+  fb:o=>{const f=o.edit?S.fbs.find(x=>x.id===o.edit)||{}:{source:o.id&&o.id!=='direct'?'shop':'customer',shopId:o.id||'',status:'new',flavor:'all'};const t=new Set(split(f.tags));return`<h2>${o.edit?'แก้ไขฟีดแบ็ก':'บันทึกฟีดแบ็ก'}</h2>
+   <div class="grid2">${dateField(f.date)}<label class="f">มาจาก<select id="b-src"><option value="shop"${f.source==='shop'?' selected':''}>ร้านค้า</option><option value="customer"${f.source!=='shop'?' selected':''}>ลูกค้า</option></select></label></div>
+   <label class="f" id="b-shopw">ร้าน<select id="b-shop">${shopOpts(f.shopId,true,true)}</select></label>
+   <div class="grid2" id="b-custw"><label class="f">ชื่อลูกค้า (ไม่ใส่ก็ได้)<input id="b-cust" type="text" maxlength="60" value="${esc(f.customer||'')}"></label>
+   <label class="f">ช่องทาง<select id="b-ch">${opt(['Facebook/Messenger','TikTok','Instagram','LINE','หน้าร้าน/บูธ','คนรู้จัก','อื่นๆ'],f.channel)}</select></label></div>
+   <div class="grid2"><label class="f">พูดถึงรส<select id="b-fl"><option value="all">ทุกรส/ภาพรวม</option>${FL.map(x=>`<option value="${x.k}"${f.flavor===x.k?' selected':''}>${x.th}</option>`).join('')}</select></label>
+   <label class="f">คะแนน<select id="b-rate"><option value="">ไม่ให้คะแนน</option>${[5,4,3,2,1].map(v=>`<option value="${v}"${n(f.rating)===v?' selected':''}>${'★'.repeat(v)} (${v})</option>`).join('')}</select></label></div>
+   <fieldset><legend>หัวข้อ</legend><div class="chips">${TAGS.map(x=>`<label><input type="checkbox" name="btag" value="${esc(x)}"${t.has(x)?' checked':''}> ${esc(x)}</label>`).join('')}</div></fieldset>
+   <label class="f">ความเห็น<textarea id="b-com" maxlength="600">${esc(f.comment||'')}</textarea></label>
+   <div class="grid2"><label class="f">สถานะ<select id="b-st">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}"${(f.status||'new')===k?' selected':''}>${l}</option>`).join('')}</select></label>
+   <label class="f">สิ่งที่ทำ/จะทำ<input id="b-act" type="text" maxlength="200" value="${esc(f.action||'')}"></label></div>`},
+  shop:o=>{const s=S.shops.find(x=>x.id===o.id)||{};return`<h2>${o.id?'แก้ไขร้านค้า':'เพิ่มร้านค้า'}</h2>
+   <label class="f">ชื่อร้าน<input id="s-name" type="text" maxlength="80" required value="${esc(s.name||'')}"></label>
+   <div class="seg"><label><input type="radio" name="stype" value="consign"${s.type!=='sale'?' checked':''}> ฝากขาย</label><label><input type="radio" name="stype" value="sale"${s.type==='sale'?' checked':''}> ซื้อขาด</label></div>
+   <div class="grid2"><label class="f">ประเภทร้าน<select id="s-ch">${opt(CHANNELS,s.channel)}</select></label>
+   <label class="f">ย่าน/อำเภอ/จังหวัด<input id="s-area" type="text" maxlength="60" value="${esc(s.area||'')}"></label>
+   <label class="f">ระยะจาก${esc(cfg('base_name'))} (กม. เที่ยวเดียว)<input id="s-km" type="number" min="0" step="any" inputmode="decimal" value="${esc(s.km??'')}"></label>
+   <label class="f">ราคาส่งให้ร้านนี้/ซอง<input id="s-price" type="number" min="0" step="any" inputmode="decimal" value="${esc(s.price??'')}"></label>
+   <label class="f">เบอร์โทร/ผู้ติดต่อ<input id="s-phone" type="text" maxlength="60" value="${esc(s.phone||'')}"></label></div>
+   <label class="f">ที่อยู่ / ลิงก์แผนที่ / หมายเหตุ<textarea id="s-addr" maxlength="300">${esc(s.address||'')}</textarea></label>
+   ${o.id?`<div><button type="button" class="btn small danger" id="s-del">ลบร้านนี้</button></div>`:''}`}
+};
+const atShop=id=>scorecard().find(s=>s.id===id)?.fl||null;
+const INIT={
+  deliver(){
+    const calc=()=>{const s=FL.reduce((a,f)=>a+Math.max(0,Math.round(n(val('q-'+f.k)))),0);$('#f-calc').innerHTML=`รวม <b>${Q(s)} ซอง</b> · มูลค่า <b>${B(s*n(val('f-price')))}</b>`};
+    const upd=()=>{if(val('f-shop')==='direct')frm.querySelector('[name=mode][value=sale]').checked=true;
+      $('#f-paywrap').hidden=frm.querySelector('[name=mode]:checked').value!=='sale';
+      const{st}=stock();FL.forEach(f=>$('#h-'+f.k).textContent=`ในมือ ${Q(st[f.k].hand)} ซอง`);calc()};
+    $('#f-shop').onchange=()=>{const s=S.shops.find(x=>x.id===val('f-shop'));if(s)frm.querySelector(`[name=mode][value=${s.type==='sale'?'sale':'consign'}]`).checked=true;$('#f-price').value=defPrice(val('f-shop'));upd()};
+    frm.querySelectorAll('[name=mode]').forEach(r=>r.onchange=upd);frm.oninput=calc;$('#f-shop').onchange()},
+  sample(){const{st}=stock();FL.forEach(f=>$('#h-'+f.k).textContent=`ในมือ ${Q(st[f.k].hand)} ซอง`)},
+  settle(){if(!S.shops.length)fail('ยังไม่มีร้านค้า เพิ่มร้านก่อน');
+    const calc=()=>{const s=FL.reduce((a,f)=>a+Math.max(0,Math.round(n(val('q-'+f.k)))),0),v=s*n(val('f-price')),c=scorecard().find(x=>x.id===val('f-shop'));const ow=Math.max(0,c?.owed||0);
+      $('#f-calc').innerHTML=`ขายได้ <b>${Q(s)} ซอง</b> = <b>${B(v)}</b> · ค้างเดิม ${B(ow)} → ต้องเก็บรวม <b>${B(ow+v)}</b>`};
+    const upd=()=>{const fl=atShop(val('f-shop'));FL.forEach(f=>$('#h-'+f.k).textContent=`อยู่ที่ร้าน ${Q(fl?fl[f.k].at:0)} ซอง`);$('#f-price').value=defPrice(val('f-shop'));calc()};
+    $('#f-shop').onchange=upd;frm.oninput=calc;upd()},
+  pay(){const upd=()=>{const c=scorecard().find(x=>x.id===val('f-shop'));$('#f-calc').innerHTML=`ค้างจ่ายตอนนี้ <b>${B(Math.max(0,c?.owed||0))}</b>`};$('#f-shop').onchange=upd;upd()},
+  trip(){
+    const calc=()=>{const o1=n(val('t-o1')),o2=n(val('t-o2'));if(o2>o1&&o1>0)$('#t-km').value=Math.round((o2-o1)*10)/10;
+      const t={km:val('t-km'),vehicle:val('t-veh'),fuel:val('t-fuel'),toll:val('t-toll'),other:val('t-other')};
+      $('#f-calc').innerHTML=`ค่าเดินทางเที่ยวนี้ <b>${B(tripCost(t))}</b>${n(t.fuel)?'':` (คิด ${Q(t.km)} กม. × ${B2(cfg('rate_'+t.vehicle))})`}`};
+    $('#t-est').onclick=()=>{const ids=[...frm.querySelectorAll('[name=tshop]:checked')].map(x=>x.value),ks=ids.map(id=>n(shopOf(id)?.km)).filter(Boolean);
+      if(!ks.length){$('#f-err').textContent='ร้านที่เลือกยังไม่ได้ใส่ระยะทาง (แก้ไขร้าน → ระยะ กม.)';return}$('#t-km').value=Math.round(Math.max(...ks)*2*10)/10;$('#f-err').textContent='';calc()};
+    frm.oninput=calc;frm.onchange=calc;calc()},
+  fb(){const sw=()=>{const s=val('b-src')==='shop';$('#b-shopw').hidden=!s;$('#b-custw').hidden=s};$('#b-src').onchange=sw;sw()},
+  shop(o){const b=$('#s-del');if(!b)return;b.onclick=async()=>{
+    if(S.moves.some(m=>m.shopId===o.id)||S.pays.some(p=>p.shopId===o.id)){$('#f-err').textContent='ร้านนี้มีรายการอยู่ ต้องลบรายการของร้านก่อนจึงลบร้านได้';return}
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='แตะอีกครั้งเพื่อยืนยันลบ';return}
+    try{await commit([{op:'delete',table:'shops',id:o.id}]);dlg.close();S.shop=null;render();toast('ลบร้านแล้ว')}catch(e){$('#f-err').textContent=e.userMsg||'ลบไม่สำเร็จ'}}}
+};
+async function payOp(base){
+  const cash=n(val('f-cash')),tr=n(val('f-tr'));if(cash<0||tr<0)fail('จำนวนเงินต้องไม่ติดลบ');
+  const file=document.getElementById('f-slip')?.files?.[0];const slip=file?await uploadSlip(file):'';
+  if(!cash&&!tr&&!slip)return null;
+  return{op:'add',table:'payments',data:{id:uid(),...base,cash,transfer:tr,slip,note:base.note||''}};
+}
+const SAVE={
+  async in(){const q=qty('q');if(!sumQ(q))fail('ใส่จำนวนอย่างน้อย 1 รส');
+    await commit([{op:'add',table:'moves',data:flat({id:uid(),kind:'in',date:val('f-date')||today(),qty:q,note:val('f-note')})}])},
+  async sample(){const q=qty('q');if(!sumQ(q))fail('ใส่จำนวนอย่างน้อย 1 รส');
+    await commit([{op:'add',table:'moves',data:flat({id:uid(),kind:'sample',date:val('f-date')||today(),shopId:val('f-shop'),qty:q,note:val('f-note')})}])},
+  async deliver(){const shopId=val('f-shop'),mode=frm.querySelector('[name=mode]:checked').value,q=qty('q'),price=n(val('f-price'));
+    if(!shopId)fail('เลือกร้านก่อน');if(!sumQ(q))fail('ใส่จำนวนอย่างน้อย 1 รส');
+    const date=val('f-date')||today(),id=uid(),ops=[{op:'add',table:'moves',data:flat({id,kind:'deliver',date,shopId,mode,price,qty:q,note:val('f-note')})}];
+    if(mode==='sale'){const p=await payOp({date,shopId,moveId:id});if(p)ops.push(p)}
+    await commit(ops)},
+  async settle(){const shopId=val('f-shop');if(!shopId)fail('เลือกร้านก่อน');
+    const q=qty('q'),r=qty('r'),d=qty('d'),fl=atShop(shopId);
+    for(const f of FL){const have=fl?fl[f.k].at:0,t=q[f.k]+r[f.k]+d[f.k];if(t>have)fail(`${f.th}: ขายได้+คืน+เสีย (${t}) มากกว่าที่อยู่ที่ร้าน (${have})`)}
+    const has=sumQ(q)||sumQ(r)||sumQ(d),date=val('f-date')||today(),id=uid(),ops=[];
+    if(has)ops.push({op:'add',table:'moves',data:flat({id,kind:'settle',date,shopId,price:n(val('f-price')),qty:q,ret:r,dmg:d,note:val('f-note')})});
+    const p=await payOp({date,shopId,moveId:has?id:''});if(p)ops.push(p);
+    if(!ops.length)fail('ใส่จำนวนที่ขายได้ เก็บคืน หรือเงินที่รับ');
+    await commit(ops)},
+  async pay(){const p=await payOp({date:val('f-date')||today(),shopId:val('f-shop'),moveId:'',note:val('f-note')});if(!p)fail('ใส่จำนวนเงินสดหรือเงินโอน');await commit([p])},
+  async exp(){const a=n(val('f-amt'));if(a<=0)fail('ใส่จำนวนเงิน');
+    await commit([{op:'add',table:'expenses',data:{id:uid(),date:val('f-date')||today(),cat:val('f-cat'),amount:a,method:val('f-meth'),note:val('f-note')}}])},
+  async trip(){const km=n(val('t-km'));if(km<0)fail('ระยะทางต้องไม่ติดลบ');
+    const ids=[...frm.querySelectorAll('[name=tshop]:checked')].map(x=>x.value);
+    const t={id:uid(),date:val('f-date')||today(),purpose:val('t-purpose'),shopIds:ids.join(','),vehicle:val('t-veh'),km,fuel:n(val('t-fuel'))||'',toll:n(val('t-toll'))||'',other:n(val('t-other'))||'',note:val('f-note')};
+    if(!km&&!n(t.fuel)&&!n(t.toll)&&!n(t.other))fail('ใส่ระยะทางหรือค่าใช้จ่ายอย่างน้อย 1 อย่าง');
+    await commit([{op:'add',table:'trips',data:t}])},
+  async fb(o){const src=val('b-src');if(src==='shop'&&!val('b-shop'))fail('เลือกร้าน');
+    const body={date:val('f-date')||today(),source:src,shopId:src==='shop'?val('b-shop'):'',customer:src==='shop'?'':val('b-cust').trim(),channel:src==='shop'?'':val('b-ch'),flavor:val('b-fl'),rating:n(val('b-rate'))||'',tags:[...frm.querySelectorAll('[name=btag]:checked')].map(x=>x.value).join(','),comment:val('b-com').trim(),status:val('b-st'),action:val('b-act').trim()};
+    if(!body.comment&&!body.rating&&!body.tags)fail('ใส่ความเห็น คะแนน หรือหัวข้ออย่างน้อย 1 อย่าง');
+    await commit([o.edit?{op:'update',table:'feedback',id:o.edit,data:body}:{op:'add',table:'feedback',data:{id:uid(),...body}}])},
+  async shop(o){const name=val('s-name').trim();if(!name)fail('ใส่ชื่อร้าน');
+    const body={name,type:frm.querySelector('[name=stype]:checked').value,channel:val('s-ch'),area:val('s-area').trim(),km:n(val('s-km'))||'',phone:val('s-phone').trim(),price:n(val('s-price'))||'',address:val('s-addr').trim()};
+    await commit([o.id?{op:'update',table:'shops',id:o.id,data:body}:{op:'add',table:'shops',data:{id:uid(),...body}}])}
+};
+function openForm(type,o={}){
+  if(!S.loaded)return;S.form={type,o};frm.oninput=null;frm.onchange=null;
+  frm.innerHTML=FORMS[type](o)+`<p class="err" id="f-err" role="alert"></p><div class="dlg-act"><button type="button" class="btn" id="f-cancel">ยกเลิก</button><button class="btn primary" id="f-ok">บันทึก</button></div>`;
+  $('#f-cancel').onclick=()=>dlg.close();dlg.showModal();
+  try{INIT[type]?.(o)}catch(e){$('#f-err').textContent=e.userMsg||'';$('#f-ok').disabled=true}
+}
+frm.addEventListener('submit',async e=>{
+  e.preventDefault();const ok=$('#f-ok'),err=$('#f-err');err.textContent='';ok.disabled=true;ok.textContent='กำลังบันทึก…';
+  try{await SAVE[S.form.type](S.form.o);dlg.close();toast('บันทึกแล้ว')}
+  catch(x){err.textContent=x.userMsg||'บันทึกไม่สำเร็จ ลองอีกครั้ง'}
+  finally{ok.disabled=false;ok.textContent='บันทึก'}
+});
+
+/* ================= events ================= */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,tr.click');if(!t||t.closest('dialog'))return;
+  if(t.closest('#tabs')&&t.dataset.t){S.tab=t.dataset.t;S.shop=null;render();window.scrollTo(0,0);return}
+  if(t.id==='refresh'){load();return}
+  if(t.dataset.period){S.period=t.dataset.period;render();return}
+  if(t.dataset.fbf){S.fbFilter=t.dataset.fbf;render();return}
+  if(t.dataset.go){S.tab=t.dataset.go;render();window.scrollTo(0,0);return}
+  if(t.dataset.f){openForm(t.dataset.f,{id:t.dataset.id,edit:t.dataset.edit});return}
+  if(t.dataset.shop){S.tab='shops';S.shop=t.dataset.shop;render();window.scrollTo(0,0);return}
+  if(t.hasAttribute('data-back')){S.shop=null;render();return}
+  if(t.dataset.fbst){const f=S.fbs.find(x=>x.id===t.dataset.fbst);if(!f)return;const nx={new:'doing',doing:'done',done:'new'}[f.status||'new'];
+    t.disabled=true;try{await commit([{op:'update',table:'feedback',id:f.id,data:{status:nx}}])}catch(x){toast(x.userMsg||'เปลี่ยนสถานะไม่สำเร็จ');t.disabled=false}return}
+  if(t.dataset.del){
+    if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='ยืนยันลบ?';setTimeout(()=>{if(t.isConnected){t.dataset.c='';t.textContent='ลบ'}},4000);return}
+    t.disabled=true;const table=t.dataset.del,id=t.dataset.id,ops=[{op:'delete',table,id}];
+    if(table==='moves')S.pays.filter(p=>p.moveId===id).forEach(p=>ops.push({op:'delete',table:'payments',id:p.id}));
+    try{await commit(ops);toast('ลบแล้ว')}catch(x){toast(x.userMsg||'ลบไม่สำเร็จ');t.disabled=false}
+    return}
+  if(t.hasAttribute('data-csv'))exportCsv();
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='prodform'){e.preventDefault();
+    const items={};FL.forEach(f=>items[f.k]={cost:n(val(`p-${f.k}-cost`))||null,whole:n(val(`p-${f.k}-whole`))||null,retail:n(val(`p-${f.k}-retail`))||null});
+    try{await commit([{op:'set',table:'settings',data:items}]);toast('บันทึกราคาแล้ว')}catch(x){toast(x.userMsg||'บันทึกไม่สำเร็จ')}}
+  if(e.target.id==='cfgform'){e.preventDefault();
+    const d={};Object.keys(CFG_DEF).forEach(k=>{const v=val('c-'+k);d[k]=k==='base_name'?v.trim():(v===''?'':n(v))});
+    try{await commit([{op:'set',table:'config',data:d}]);toast('บันทึกการตั้งค่าแล้ว')}catch(x){toast(x.userMsg||'บันทึกไม่สำเร็จ')}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!DEMO&&S.loaded&&Date.now()-(S.syncedAt||0)>60000)load()});
+function exportCsv(){
+  const head=['วันที่','รายการ','ร้าน/วัตถุประสงค์',...FL.map(f=>f.th),'เก็บคืน','เสีย','ราคา/ซอง','ยอดขาย','เงินสด','เงินโอน','รายจ่าย','หมวด','กม.','หมายเหตุ'];
+  const rows=[],E=(...a)=>a;
+  for(const m of S.moves){const s=sumQ(m.qty);const kind={in:'รับเข้าสต็อก',settle:'เก็บยอด',sample:'แจกชิม'}[m.kind]||(m.mode==='consign'?'ลงฝากขาย':'ขายขาด');
+    rows.push(E(m.date,kind,m.shopId?shopName(m.shopId):'',...FL.map(f=>n(m.qty?.[f.k])),sumQ(m.ret),sumQ(m.dmg),isSale(m)?m.price:'',isSale(m)?s*n(m.price):'','','','','','',m.note||''))}
+  for(const p of S.pays)rows.push(E(p.date,'รับเงิน',shopName(p.shopId||'direct'),...FL.map(()=>''),'','','','',n(p.cash),n(p.transfer),'','','',p.note||''));
+  for(const x of S.exps)rows.push(E(x.date,'รายจ่าย','',...FL.map(()=>''),'','','','','','',n(x.amount),x.cat,'',x.note||''));
+  for(const t of S.trips)rows.push(E(t.date,'เดินทาง',t.purpose,...FL.map(()=>''),'','','','','','',tripCost(t),'ค่าเดินทาง',n(t.km),split(t.shopIds).map(shopName).join(' / ')));
+  rows.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+  const csv='\ufeff'+[head,...rows].map(r=>r.map(c=>{const s=String(c??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`twicies-${today()}.csv`;document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ================= demo data (only when no Google Sheets link is set) ================= */
+if(DEMO){
+  S.period='3m';
+  const D=off=>{const t=new Date();t.setDate(t.getDate()-off);return iso(t)};
+  ingest({
+    settings:[{flavor:'sauce',cost:32,whole:59,retail:79},{flavor:'nori',cost:32,whole:59,retail:79},{flavor:'egg',cost:34,whole:59,retail:79}],
+    config:[{key:'target_sales',value:6000},{key:'target_units',value:90}],
+    shops:[{id:'s1',name:'ร้านตัวอย่าง ก',type:'consign',channel:'ร้านของฝาก',area:'นิมมานฯ',km:8,price:59},
+           {id:'s2',name:'ร้านตัวอย่าง ข',type:'sale',channel:'บาร์/ร้านอาหาร',area:'สันติธรรม',km:5,price:55},
+           {id:'s3',name:'ร้านตัวอย่าง ค',type:'consign',channel:'ร้านกาแฟ/คาเฟ่',area:'แม่ริม',km:22,price:59}],
+    moves:[
+      {id:'m0',kind:'in',date:D(75),sauce:80,nori:70,egg:70,note:'ล็อตตัวอย่าง 1',createdAt:1},
+      {id:'m1',kind:'deliver',date:D(70),shopId:'s1',mode:'consign',price:59,sauce:10,nori:8,egg:8,createdAt:2},
+      {id:'m2',kind:'deliver',date:D(66),shopId:'s3',mode:'consign',price:59,sauce:8,nori:8,egg:8,createdAt:3},
+      {id:'m3',kind:'settle',date:D(52),shopId:'s1',price:59,sauce:8,nori:5,egg:7,createdAt:4},
+      {id:'m4',kind:'deliver',date:D(50),shopId:'s1',mode:'consign',price:59,sauce:8,nori:5,egg:6,createdAt:5},
+      {id:'m5',kind:'deliver',date:D(40),shopId:'s2',mode:'sale',price:55,sauce:15,nori:15,egg:15,createdAt:6},
+      {id:'m6',kind:'settle',date:D(30),shopId:'s3',price:59,sauce:3,nori:1,egg:2,ret_nori:2,createdAt:7},
+      {id:'m7',kind:'deliver',date:D(20),shopId:'direct',mode:'sale',price:79,sauce:4,nori:2,egg:6,createdAt:8},
+      {id:'m8',kind:'sample',date:D(18),shopId:'s3',sauce:1,nori:1,egg:1,note:'ชิมหน้าร้าน',createdAt:9},
+      {id:'m9',kind:'settle',date:D(9),shopId:'s1',price:59,sauce:9,nori:4,egg:6,ret_nori:1,createdAt:10},
+      {id:'m10',kind:'deliver',date:D(6),shopId:'s2',mode:'sale',price:55,sauce:12,nori:9,egg:12,createdAt:11},
+      {id:'m11',kind:'deliver',date:D(3),shopId:'direct',mode:'sale',price:79,sauce:3,nori:2,egg:4,createdAt:12}],
+    payments:[
+      {id:'p1',date:D(52),shopId:'s1',moveId:'m3',cash:1180,transfer:0,createdAt:4},
+      {id:'p2',date:D(40),shopId:'s2',moveId:'m5',cash:1000,transfer:1475,createdAt:6},
+      {id:'p3',date:D(30),shopId:'s3',moveId:'m6',cash:0,transfer:200,createdAt:7},
+      {id:'p4',date:D(20),shopId:'direct',moveId:'m7',cash:0,transfer:948,createdAt:8},
+      {id:'p5',date:D(9),shopId:'s1',moveId:'m9',cash:500,transfer:0,createdAt:10},
+      {id:'p6',date:D(3),shopId:'direct',moveId:'m11',cash:0,transfer:711,createdAt:12}],
+    expenses:[{id:'e1',date:D(78),cat:'ซอง/บรรจุภัณฑ์/สติกเกอร์',amount:2400,method:'transfer',createdAt:1},{id:'e2',date:D(77),cat:'วัตถุดิบ (ปลา/ผงปรุง/น้ำมัน)',amount:4800,method:'transfer',createdAt:2},{id:'e3',date:D(25),cat:'การตลาด/โฆษณา',amount:300,method:'transfer',note:'บูสต์โพสต์',createdAt:3}],
+    trips:[{id:'t1',date:D(70),purpose:'ส่งของ/ลงสินค้า',shopIds:'s1',vehicle:'moto',km:16,createdAt:1},
+           {id:'t2',date:D(66),purpose:'หาร้านใหม่/เสนอขาย',shopIds:'s3',vehicle:'car',km:46,toll:20,createdAt:2},
+           {id:'t3',date:D(52),purpose:'เก็บยอด/เก็บเงิน',shopIds:'s1',vehicle:'moto',km:16,createdAt:3},
+           {id:'t4',date:D(30),purpose:'เก็บยอด/เก็บเงิน',shopIds:'s3',vehicle:'car',km:45,createdAt:4},
+           {id:'t5',date:D(9),purpose:'เก็บยอด/เก็บเงิน',shopIds:'s1,s2',vehicle:'car',km:24,other:60,note:'ข้าวกลางวัน',createdAt:5}],
+    feedback:[{id:'f1',date:D(50),source:'shop',shopId:'s1',flavor:'sauce',rating:5,tags:'ขายดี,ซองสวย/เหมาะเป็นของฝาก',comment:'นักท่องเที่ยวซื้อเป็นของฝาก รสซอสหมดก่อน',status:'done',action:'เพิ่มรสซอสรอบหน้า'},
+              {id:'f2',date:D(30),source:'shop',shopId:'s3',flavor:'nori',rating:3,tags:'ขายช้า',comment:'ลูกค้าคาเฟ่ไม่ค่อยรู้จักโนริวาซาบิ',status:'doing',action:'ทำป้ายชิม'},
+              {id:'f3',date:D(15),source:'customer',customer:'ลูกค้า FB',channel:'Facebook/Messenger',flavor:'egg',rating:5,tags:'อร่อย/ชอบรสชาติ,กรอบดี',comment:'มันไข่เค็มอร่อยมาก อยากได้ซองใหญ่',status:'new'},
+              {id:'f4',date:D(5),source:'customer',customer:'',channel:'หน้าร้าน/บูธ',flavor:'nori',rating:4,tags:'เค็มไป',comment:'อร่อยแต่เค็มนิดนึง',status:'new'}]
+  });
+}
+render();load();
+}
+</script>
+</body>
+</html>
